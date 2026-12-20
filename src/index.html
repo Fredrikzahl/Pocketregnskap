@@ -1,0 +1,144 @@
+<!doctype html><html lang="nb"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#ffffff"><title>Pocket-regnskap</title>
+<style>{{CSS}}</style>
+<div id="onboarding">
+  <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
+  <div id="pending" role="status">Åpner lokal profil …</div>
+  <noscript>Du må aktivere JavaScript for å bruke Pocket-regnskap.</noscript>
+  <form id="agreement" class="card" hidden autocomplete="off" aria-labelledby="profileTitle">
+    <h1 id="profileTitle">Opprett lokal profil</h1>
+    <p id="introTerms">Profilen gjelder alle selskapene dine i denne nettleseren. Bruk bare testdata.</p>
+    <label id="aliasLabel">Profilnavn (valgfritt)<input id="alias" placeholder="Min profil" maxlength="50" autocomplete="off"></label>
+    <div id="termsCopy">
+      <div class="between clauseTitle"><h2>@[shield-check]Ansvar og bruk</h2><small>Versjon <span id="version">1.0</span></small></div>
+      <p><strong>Du bruker Pocket-regnskap på eget ansvar.</strong> Du er ansvarlig for at opplysningene og bilagene du leverer til regnskapsfører eller bruker til bokføring og rapportering, er riktige, fullstendige og levert i tide.</p>
+      <p>Appen gir utkast og forslag som kan inneholde feil eller bygge på utdaterte regler. De erstatter ikke faglig rådgivning. Kontroller selskap, beløp, bilag, kontoføring, MVA, skatt og lønn før du bruker eller deler grunnlaget. Avklar tvil med regnskapsfører.</p>
+      <p>Du må selv sørge for innlevering og oppbevaring av dokumentasjon. Appen sender ingenting automatisk til regnskapsfører eller myndigheter.</p>
+      <p>Så langt loven tillater det, fraskriver leverandøren seg ansvar for tap som skyldes feil i opplysninger du gir, eller at du bruker forslag uten nødvendig kontroll. Vilkårene begrenser ikke ufravikelige rettigheter eller regnskapsførerens selvstendige plikter.</p>
+    </div>
+    <label class="row assent"><input id="acceptTerms" type="checkbox" required autocomplete="off"><span id="declaration">Jeg har lest og godtar vilkårene. Jeg tar ansvar for det jeg leverer til regnskapsfører.</span></label>
+    <button class="primary" id="makeProfile" type="submit" disabled>Godta og opprett profil</button>
+    <button id="decline" type="button">Jeg godtar ikke</button>
+    <small>Godkjenningen lagres lokalt med profilnavn, vilkårstekst, versjon og tidspunkt.</small>
+  </form>
+  <div class="card" id="stopped" hidden>
+    <h1 tabindex="-1" id="stopTitle">Du har ikke godtatt vilkårene</h1>
+    <p>Appen er låst. Du kan lukke siden eller lese vilkårene på nytt. Ingen ny godkjenning er lagret.</p>
+    <button class="primary" id="reconsider">Les vilkårene på nytt</button>
+  </div>
+  <p role="alert" id="storageError" hidden></p>
+  <button id="retryProfile" hidden>Last inn på nytt</button>
+</div>
+
+<div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Arkiv</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
+<div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
+<section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv eksempel</button></div>
+<div class=grid><form id=entry class=card>
+<div class=tabs><button type=button class=active>@[receipt-text]Kvittering</button><button type=button>@[file-text]Fakturagrunnlag</button></div>
+<div id=buy><label class=drop id=drop><svg viewBox="0 0 80 66" aria-hidden="true"><ellipse fill="#d3ebe0" cx="39" cy="59" rx="32" ry="4"/>
+<g transform="rotate(-7 39 35)">
+<rect x="10" y="18" width="53" height="39" rx="6" fill="#11584b"/>
+<path fill="#fff" stroke="#95cbb9" stroke-width="1.3" d="M21 45V6l5 3 5-3 5 3 5-3 5 3 5-3 5 3v38Z"/>
+<path fill="none" stroke="#63aa91" stroke-linecap="round" stroke-width="2.6" d="M28 16h12m-12 6h20m-20 6h15"/>
+<path fill="#3fb28d" d="M10 23l25 10q3 1 6 0l22-9v28q0 6-6 6H16q-6 0-6-6Z"/>
+<path fill="#258e70" d="M63 24v28q0 6-6 6H16q-4 0-5-3Z"/></g>
+<circle fill="#ffc76b" cx="60" cy="47" r="13" stroke="#f1fbf7" stroke-width="3"/>
+<path d="M60 42v10m-5-5h10" stroke="#423a20" stroke-width="2.7" stroke-linecap="round"/></svg><img id=thumb hidden alt=""><span id=filename>Last opp kvittering</span><small>JPG, PNG eller PDF · maks 10 MB</small><input style="position:absolute;width:1px;opacity:0" type=file id=file accept="image/jpeg,image/png,application/pdf"></label><div id=files class=row hidden><button type=button id=view>@[eye]Vis vedlegg</button><button type=button id=removeFile>@[x]Fjern</button></div></div>
+<div class=pair><label><span id=partyLabel>Leverandør</span><input name=party placeholder="F.eks. Elkjøp" required maxlength=120></label><label>Dato<input type=date name=date required></label></div>
+<div id=sale hidden><label>Kundens organisasjonsnummer eller adresse<input name=customer></label><div class=pair><label>Leveringsdato<input type=date name=delivery></label><label>Leveringssted<input name=place></label></div><label>Betalingsfrist<input type=date name=due></label></div>
+<div class=pair><label><span id=amountLabel>Beløp inkl. MVA (kr)</span><input name=amount inputmode=decimal placeholder="0,00" required></label><label>MVA-sats<select name=rate><option value="">Må avklares</option><option value=25>25 %</option><option value=15>15 %</option><option value=12>12 %</option><option value=0>Uten MVA</option></select></label></div>
+<div class=pmt><label id=payment>Betalt med<select name=pay><option value="1920 Bank / firmakort (debet)">1920 Bank / debetkort</option><option>2400 Leverandørgjeld (ubetalt)</option><option>1900 Kontanter</option><option>Privat utlegg</option><option>Kredittkort</option></select></label>
+<label>Referanse (valgfritt)<input name=reference placeholder="Bilagsnr. eller bestilling"></label></div><label>Beskrivelse<textarea name=note placeholder="Hva kjøpte du, og hva skal det brukes til?" required maxlength=1500></textarea></label>
+<label id=confirmRow hidden class=row><input type=checkbox name=confirmed> <span id=confirmText></span></label>
+<button type=button class=mint id=review>Se forslag og tips @[arrow-down]</button><button class=primary id=save form=entry>@[folder-plus]Legg i arkivet @[arrow-right]</button><p id=notice role=status></p>
+</form>
+<aside id=preview tabindex="-1"><div class="card summary"><svg class="fjord" aria-hidden="true" viewBox="0 0 460 180" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3f9088"/><stop offset=".53" stop-color="#f9dcab"/><stop offset=".6" stop-color="#91c5ae"/><stop offset="1" stop-color="#23685e"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#073f38"/><stop offset=".36" stop-color="#073f38" stop-opacity=".98"/><stop offset=".76" stop-color="#073f38" stop-opacity="0"/></linearGradient>
+<linearGradient id="depth" x2="0" y2="1"><stop offset=".45" stop-color="#05372f" stop-opacity="0"/><stop offset="1" stop-color="#032f2a" stop-opacity=".94"/></linearGradient>
+<path id="fir" d="M0 0l-2 9 1-1-3 7 2-1-4 9 3-2-5 10 4-2-5 10 8-3v5h2v-5l8 3-5-10 4 2-5-10 3 2-4-9 2 2-3-8 1 1Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h460v180H0z"/>
+<circle cx="354" cy="53" r="24" fill="#ffdf96"/>
+<path fill="#fff6d7" opacity=".42" d="M312 37l62-2 10 2zm28 5h50l-29 1zm-84-19h62l-16-2z"/>
+<path fill="#88afa0" d="M200 96l64-51 44 20 24-9 18 12 43-26 40 58H200Z"/>
+<path fill="#538f82" d="M140 108l114-75 13 10 9 1 25 22 11 1 23 19 40 20z"/>
+<path fill="#c9dfca" d="M229 50l25-17 13 10 9 1 25 22-24-16 3 9-14-13-4 2-8-10-1 8-4-5Z"/>
+<path fill="#367b74" d="M295 104l47-21 15-10 9-1 29-28 8 2 20-21 37 31v51z"/>
+<path fill="#b3d3bf" d="M359 73l36-29 8 2 20-21 9 8-8-3-16 24 2-7-9 7-4-6-14 14 2-7Z"/>
+<path fill="#296960" d="M196 52l52 10 34 28 43 15H154zm264-23-30 22-20 8-27 29-52 18h129Z"/>
+<path fill="#9bceba" d="M173 105h287v63H173Z"/>
+<path fill="#ffe1a0" d="M324 106h57l-27 2h-19l40 2-40 2 41 2-43 1 28 1-13 2 28 3-41 1 28 4-20 1-6 5h30l-15 9-11-3z"/>
+<path fill="none" stroke="#def1db" opacity=".7" d="M320 112h-46m50 6h-31m78-5h44m-73 17h-47m79-7h61m-44 10h-21"/>
+<path fill="#175a51" d="M150 76l73 5 60 23 39 5-71 4-76 21zm310-24-20 17-22 5-20 19-35 14 97 6z"/>
+<g fill="#104c43"><path d="M460 87l-32 15-21 11-23 5 76 8z"/><use href="#fir" transform="translate(403 102) scale(0.41)"/><use href="#fir" transform="translate(407 101) scale(0.41)"/><use href="#fir" transform="translate(411 94) scale(0.54)"/><use href="#fir" transform="translate(415 98) scale(0.41)"/><use href="#fir" transform="translate(419 99) scale(0.37)"/><use href="#fir" transform="translate(423 96) scale(0.39)"/><use href="#fir" transform="translate(427 99) scale(0.29)"/><use href="#fir" transform="translate(431 88) scale(0.54)"/><use href="#fir" transform="translate(435 99) scale(0.22)"/><use href="#fir" transform="translate(439 92) scale(0.37)"/><use href="#fir" transform="translate(443 91) scale(0.37)"/><use href="#fir" transform="translate(447 92) scale(0.29)"/><use href="#fir" transform="translate(451 86) scale(0.41)"/><use href="#fir" transform="translate(455 81) scale(0.51)"/><use href="#fir" transform="translate(459 85) scale(0.37)"/></g>
+<g fill="#073c36"><path d="M302 180l78-42 42-9 38-24v75ZM155 98l119 16 59 37 24 29H155Z"/><use href="#fir" transform="translate(381 129) scale(0.61)"/><use href="#fir" transform="translate(388 117) scale(0.85)"/><use href="#fir" transform="translate(395 131) scale(0.44)"/><use href="#fir" transform="translate(402 111) scale(0.88)"/><use href="#fir" transform="translate(409 109) scale(0.88)"/><use href="#fir" transform="translate(416 110) scale(0.78)"/><use href="#fir" transform="translate(423 125) scale(0.37)"/><use href="#fir" transform="translate(430 103) scale(0.85)"/><use href="#fir" transform="translate(437 113) scale(0.54)"/><use href="#fir" transform="translate(444 100) scale(0.80)"/><use href="#fir" transform="translate(451 112) scale(0.46)"/><use href="#fir" transform="translate(458 97) scale(0.76)"/><use href="#fir" transform="translate(241 114) scale(0.78)"/><use href="#fir" transform="translate(250 84) scale(1.56)"/><use href="#fir" transform="translate(259 117) scale(0.80)"/><use href="#fir" transform="translate(268 101) scale(1.27)"/><use href="#fir" transform="translate(277 102) scale(1.29)"/><use href="#fir" transform="translate(286 98) scale(1.44)"/><use href="#fir" transform="translate(295 112) scale(1.15)"/><use href="#fir" transform="translate(304 99) scale(1.54)"/><use href="#fir" transform="translate(452 64) scale(2.27)"/><use href="#fir" transform="translate(431 82) scale(1.83)"/><use href="#fir" transform="translate(416 104) scale(1.29)"/></g>
+<path fill="none" stroke="#204f47" stroke-linecap="round" stroke-width="1.4" d="M296 39q5-1 8 4 2-6 8-7m-3-10q3 0 5 3 2-4 5-4m-36 3q4 0 6 3 1-4 5-5"/>
+<path fill="url(#mist)" d="M0 0h460v180H0z"/><path fill="url(#depth)" d="M0 0h460v180H0z"/>
+</svg><p>Totalt inkl. MVA</p><strong id=total>0,00 kr</strong><div class=between><small>Beregnet MVA</small><b id=vat>–</b></div></div>
+<div class="card ledger"><h3>@[split]Konteringsforslag</h3><div id=lines></div><small>Kontrolleres av regnskapsfører før bokføring</small></div><div id=alerts aria-live=polite></div><div id=tips></div></aside></div></section>
+<section hidden><h1>Arkiv</h1><div class=between><p id=count></p><button class=mint id=exportBtn>@[package-open]Se regnskapspakke</button></div><div id=searchrow hidden><label>Søk i arkivet<input id=findEntry type=search placeholder="Navn, beskrivelse eller referanse"></label><label>Vis<select id=filterState><option value="">Alle registreringer</option><option value="review">Må avklares</option><option value="buy">Kjøp</option><option value="sale">Fakturagrunnlag</option></select></label><label>Periode<select id=period></select></label></div><p id=matches role=status></p><div id=list></div></section>
+<section hidden><h1>Tips og kontroll</h1><p id=context></p>
+<div id=filters><label>Søk etter et tema<input type=search id=searchTips placeholder="Søk i tips, f.eks. bonus"></label><label>Vis tips<select id=topic><option>Alle</option><option>Skatt</option><option>MVA</option><option>Lønn</option><option>Bilag</option><option>Bolig</option><option>Plan</option><option>Mine spørsmål</option></select></label>
+<label>Dokument<select id=partSelect><option value="">Alle kilder</option><option value="5">Konfirmasjonsgaver og førerkort</option><option value="1">Utbytteskatten var 15 000 kr.</option><option value="3">Case 1</option><option value="4">Case 5</option><option value="2">Bør du ha regnskapsfører</option></select></label></div><p id=found role=status></p><div id=kit><details class=card><summary>Skatt og MVA</summary><div class="card summary" id=finance></div>
+<div id=priorities></div>
+</details><details id=mySteps class=card><summary id=planTitle>Min fireukersplan</summary><div id=steps></div>
+<label>Mitt neste tiltak og anslått effekt i kroner · kun lokalt<textarea id=nextMove maxlength=800></textarea></label>
+<label>Neste gjennomgang<input type=date id=nextCheck></label>
+<p>Basert på «Bør du ha regnskapsfører», PDF-side 5–12. Datoen er en huskelapp i appen.</p></details>
+<details class=card><summary id=reviewCount>Spørsmål til regnskapsfører</summary><div class="card consultBox"><h3>@[list-checks]Spørsmål til regnskapsfører</h3><p id=planList></p><button id=consult class=mint>Last ned sjekkliste</button><small>Valgte tips følger også med i selskapets neste regnskapspakke. Egne notater holdes utenfor.</small></div>
+</details><details class=card><summary>Om kildene</summary><p>48 råd fra fem skannede dokumenter. Sidetallene viser til hver enkelt PDF. Kontroller vilkår og satser for riktig år.</p></details></div><div id=rules></div><button class=mint id=more>Vis flere tips</button><details class=card><summary>Offentlige API-er</summary>
+<p>Firmakortet kan hente offentlig informasjon fra Enhetsregisteret. Her kan du sjekke om Altinn viser tjenesten for MVA-melding.</p>
+<button id=checkApi>Sjekk Altinns ressursregister</button><p id=apiLog role=status></p>
+<p>Oppslaget sjekker tjenestebeskrivelsen. Det sier ingenting om selskapets rettigheter. Innsending er ikke koblet til. Avklar systemtilgang, fullmakter og autentisering med systemleverandøren før bruk.</p>
+<a href="https://skatteetaten.github.io/api-dokumentasjon/api/innrapportering-amelding" target=_blank>A-melding API ↗</a> · <a href="https://skatteetaten.github.io/api-dokumentasjon/anvendelsesomraader/mvamelding" target=_blank>MVA-melding API ↗</a></details>
+<p>Utvalgte regler for 2026. Kontroller vilkår og oppdateringer før bruk. Kilde til temaer er de fem skannede utdragene av <a target=_blank href="https://www.sjekkregnskapet.no/bok">Skattekutt for gründere</a>. Enkelte skannesider er utydelige. Kildelenkene gir bakgrunn for vurderingen. Rådene er selvstendige vurderinger.</p>
+</section>
+<section hidden><h1>Mine selskaper</h1><div class=between><p id=slots></p><button id=createFirm class=mint>@[plus]Nytt selskap</button></div><div id=portfolio></div><p>Alle perioder · Lagre utkast før du lukker eller laster inn siden på nytt. Demofirmaet er separat.</p>
+<div id="profileInfo" class="card between"><div><b id="profileName"></b><p id="approvalDate"></p></div><button id="showTerms" class="mint">@[shield-check]Vis vilkår</button></div></section>
+<section hidden>
+<h1>Lønn og bonus</h1><p id=pfirm></p><div class=grid style="margin-top:20px">
+<form class=card id=wage>
+<h3>@[wallet]Lønnsgrunnlag</h3><p>Bruk ansattnummer fra lønnssystemet. Ikke oppgi fødselsnummer eller skattekort her.</p>
+<div class=pair><label>Ansattnummer<input name=emp required maxlength=40></label><label>Utbetalingsdato<input name=day type=date required></label></div>
+<div class=pair><label>Lønn før skatt<input name=base inputmode=decimal value=0 required></label><label>Bonus før skatt<input name=bonus inputmode=decimal value=0 required></label></div>
+<label id=bonusRow>Hva gjelder bonusen?<select name=kind><option value="">Avklar med regnskapsfører</option><option>Personlig arbeidsinnsats</option><option>Annet grunnlag</option></select></label>
+<label>Forskuddstrekk i kr fra lønnssystemet<input name=ded inputmode=decimal placeholder="Hele trekket, inkludert bonus" required></label>
+<div class=pair><label>Feriepenger (%)<input name=holiday inputmode=decimal required placeholder="Se avtale"></label><label>Arbeidsgiveravgift (%)<input name=aga inputmode=decimal required placeholder="Se sone"></label></div>
+<label>Arbeidsgivers pensjonsinnskudd (kr)<input name=otp inputmode=decimal placeholder="Avklar med pensjonsleverandør"></label>
+<label>Periode, bonusavtale og andre forhold<textarea name=memo required placeholder="F.eks. mars 2026, bonus for salgsresultater i 1. kvartal"></textarea></label>
+<button class=primary id=paySave>Lagre lønnsutkast</button><button type=button id=payReset>Nytt utkast</button></form>
+<aside id=payPreview tabindex="-1"><div class="card summary"><p>Etter oppgitt forskuddstrekk</p><strong id=netpay aria-live=polite>–</strong><div id=cost></div></div><div id=paytips aria-live=polite></div></aside></div>
+<h2>Lagrede lønnsutkast</h2><div id=payList></div><button class=primary id=payExport>Last ned separat lønnsgrunnlag</button>
+</section>
+<footer>@[hard-drive] Lagres bare i denne nettleseren. Ta vare på originalene og hent ut en kopi fra arkivet. Ingen automatisk innsending.</footer>
+</main>
+<dialog id=dialog aria-labelledby=firmTitle><form id=add><h3 id=firmTitle>@[building-2]Firmakort</h3><p class=privacy>Bruk testdata. Opplysningene lagres i denne nettleseren. Hold passord, BankID og API-nøkler utenfor.</p>
+<div class=pair><label>Organisasjonsnummer<input name=org inputmode=numeric pattern="[0-9]{9}" required></label><button type=button id=brbtn style="align-self:end">Hent fra Brønnøysund</button></div>
+<p role=status id=brmsg></p>
+<label>Registrert navn<input name=firm required maxlength=100></label>
+<div class=pair><label>Organisasjonsform<input name=legal placeholder="AS eller ENK"></label><label>MVA-registrert<select name=registered><option>Uavklart</option><option>Ja</option><option>Nei</option></select></label></div>
+<label>Forretningsadresse med poststed<input name=addr></label>
+<div class=pair><label>Bransje / næringskode<input name=industry></label><label>Kommune<input name=municipality></label></div>
+<details open><summary>Kontakt og fakturering</summary>
+<div class=pair><label>Kontaktperson<input name=contact></label><label>Telefon<input name=phone type=tel></label></div>
+<div class=pair><label>E-post<input type=email name=email></label><label>Bankkonto (11 sifre)<input name=bank inputmode=numeric pattern="[0-9]{11}"></label></div>
+<div class=pair><label>Regnskapsfører<input name=accountant></label><label>E-post til regnskapsfører<input type=email name=to></label></div>
+<label>Regnskapssystem og kundenummer<input name=system></label></details>
+<details><summary>Skatt, MVA og rapportering</summary>
+<div class=pair><label>Regnskapsår<input name=year value=2026 pattern="[0-9]{4}"></label><label>MVA fra dato<input name=since type=date></label></div>
+<label>Rapportering<select name=term><option>Avklares</option><option>Annenhver måned</option><option>Årlig</option><option>Annen termin</option><option>Ingen</option></select></label>
+<label>Ansvarlig for Altinn og fullmakter<input name=alt></label>
+<label>Skattemessig resultat før fremført underskudd (kr)<input name=profit inputmode=decimal></label>
+<label>Bekreftet underskudd til fremføring (kr)<input name=loss inputmode=decimal></label>
+<label>Betalt forskuddsskatt for året (kr)<input name=prepaid inputmode=decimal></label></details>
+<details><summary>Arbeidsgiver og pensjon</summary>
+<div class=pair><label>Virksomhetsnummer<input name=unit inputmode=numeric pattern="[0-9]{9}"></label><label>Avgiftssone<input name=zone></label></div>
+<div class=pair><label>Avgiftssats (%)<input name=aga inputmode=decimal></label><label>Feriepengesats (%)<input name=holiday inputmode=decimal></label></div>
+<label>Pensjonsleverandør / OTP-status<input name=pension></label>
+<label>Lønnssystem og ansvarlig<input name=payroll></label></details>
+
+<button class=primary>Lagre selskap</button><button type=button onclick="this.closest('dialog').close()">Avbryt</button>
+</form></dialog>
+</div>
+<script>ZIPLIB</script><script>{{APP}}</script></html>

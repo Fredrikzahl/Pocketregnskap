@@ -1,0 +1,30 @@
+POCKET-REGNSKAP  /  Testutgave for 2026
+
+Lokal profil og ansvar
+Ved første åpning må du lese og godta vilkårene for å opprette én lokal profil. Har du brukt en eldre versjon, må du også godta vilkårene. Et avslag lar eksisterende data ligge urørt. Ved endringer i vilkårene må du godta på nytt. Under Firma finner du Vis vilkår og kan laste ned en kopi med dato og versjon.
+
+Profilen gjelder alle selskaper i samme nettleser på samme nettadresse. Den som bruker samme nettleserprofil, får tilgang til samme godkjenning og data. Dette er ingen identitetskontroll eller elektronisk signatur. Sletting av nettsteddata kan fjerne både profilen og regnskapsdataene. Bruk kun testdata.
+
+Hurtigtest
+Velg Demofirma AS og trykk «Prøv eksempel» under Registrer. Åpne vedlegget. I dette fiktive eksempelet antar vi at vilkårene for fullt MVA-fradrag er oppfylt. Bekreft i skjemaet. På mobil trykker du «Se forslag og tips». Kontroller 1 000 kr i kostnad og 250 kr i MVA. Velg «Legg i arkivet». Under «Se regnskapspakke» kan du sjekke hva ZIP-filen inneholder. Ingen opplysninger sendes.
+
+Kom i gang
+1. Pakk ut filene sammen. Du kan åpne Pocket-regnskap.html direkte for å prøve appen uten server. Enkelte nettlesere blokkerer lokale oppslag.
+2. For å teste begge oppslagene med Python 3 installert kan du åpne terminalen i den utpakkede mappen og kjøre python3 server.py (Windows: py server.py). Åpne http://127.0.0.1:8151/ i nettleseren. Avslutt med Ctrl+C.
+3. Velg Firma og Nytt selskap. For å prøve oppslaget, skriv inn det offentlige organisasjonsnummeret 974760673, velg Hent fra Brønnøysund og deretter Avbryt. Legg inn egne testdata. Under Tips kan du prøve Altinns ressursregister.
+4. Registrer bilag og fakturagrunnlag. Kontroller merknadene i Arkiv. Velg ønsket måned eller alle måneder før du åpner «Se regnskapspakke». Hver ZIP gjelder hele den valgte perioden for ett firma, også poster som er skjult av søk og filtre. Sjekklisten gjelder hele firmaet. Kontroller tidligere eksporterte poster mot ID slik at de ikke bokføres flere ganger. Utkast som er endret beholder ID. Oppdater utkast etter endring av firmaets MVA-status.
+5. Lønn har egen lagring og egen rapport. Bruk fiktive ansattnumre og trekk fra lønnssystemet. Kontroller satser og lønnsarter. Bruk en sikker kanal ved overlevering.
+
+Begrensninger
+Testdata lagres lokalt i nettleserens IndexedDB uten egen innlogging eller kryptering i appen. Filer, nettadresser, enheter og nettleserprofiler kan ha ulike arkiver. Sletting av nettleserdata kan fjerne alle registreringer. Ulagrede felt kan gå tapt. Eksport er ikke en full sikkerhetskopi for gjenoppretting. Bruk én fane. Skjemaene husker innholdet mens du bytter mellom kvittering, fakturagrunnlag og firma i den samme fanen. Lagre før du lukker fanen eller laster inn siden på nytt.
+Bare oppslagene for offentlig enhet og tjenestebeskrivelse er tilkoblet. Organisasjonsnummer sendes ved valgt oppslag. Ingen bokføring, OCR, utbetaling, fakturautsendelse eller myndighetsrapportering. Det er ingen automatiske regeloppdateringer. Gjennomgå kontering, skatt, avgiftsbehandling, OTP, a-melding og betalingsfrister i godkjent arbeidsflyt med regnskapsfører. Filene er ikke en lønnskjøring eller et myndighetsformat.
+
+Dokumentasjon
+https://data.brreg.no/enhetsregisteret/api/docs/index.html
+https://platform.altinn.no/resourceregistry/api/v1/resource/app_skd_mva-melding-innsending-v1
+https://skatteetaten.github.io/api-dokumentasjon/api/innrapportering-amelding
+https://skatteetaten.github.io/api-dokumentasjon/anvendelsesomraader/mvamelding
+
+Tipsbibliotek
+Åpne Tips. Velg dokument, tema eller søkeord. 48 selvstendig formulerte råd dekker identifiserte temaer fra fem skannede utdrag av Skattekutt for gründere. Henvisningene gjelder rekkefølgen i hver PDF. Rådene er kontrollspørsmål og eksempler, ikke en fullstendig gjengivelse, juridisk godkjenning eller garanti for fradrag. Skanningene er til dels utydelige. Bokas satser er ikke fasit for 2026.
+Velg «Ta opp med regnskapsfører» i tipsbiblioteket eller direkte i relevante boktips på et bilag eller lønnsutkast for å inkludere et spørsmål. Listen kan hentes separat eller i neste regnskapspakke. Fjern haken når et spørsmål er avklart. Fireukersplanen, datoen og fritekstnotatene lagres per selskap lokalt. Ingen påminnelse sendes. Treff i bilag og lønn styres av nøkkelord, så kontroller både manglende og utilsiktede treff. Ved endringer i regelverket må tipsene revideres manuelt.

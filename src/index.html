@@ -31,7 +31,7 @@
 
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Arkiv</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
-<section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv eksempel</button></div>
+<section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active>@[receipt-text]Kvittering</button><button type=button>@[file-text]Fakturagrunnlag</button></div>
 <div id=buy><label class=drop id=drop><svg viewBox="0 0 80 66" aria-hidden="true"><ellipse fill="#d3ebe0" cx="39" cy="59" rx="32" ry="4"/>
@@ -42,11 +42,23 @@
 <path fill="#3fb28d" d="M10 23l25 10q3 1 6 0l22-9v28q0 6-6 6H16q-6 0-6-6Z"/>
 <path fill="#258e70" d="M63 24v28q0 6-6 6H16q-4 0-5-3Z"/></g>
 <circle fill="#ffc76b" cx="60" cy="47" r="13" stroke="#f1fbf7" stroke-width="3"/>
-<path d="M60 42v10m-5-5h10" stroke="#423a20" stroke-width="2.7" stroke-linecap="round"/></svg><img id=thumb hidden alt=""><span id=filename>Last opp kvittering</span><small>JPG, PNG eller PDF · maks 10 MB</small><input style="position:absolute;width:1px;opacity:0" type=file id=file accept="image/jpeg,image/png,application/pdf"></label><div id=files class=row hidden><button type=button id=view>@[eye]Vis vedlegg</button><button type=button id=removeFile>@[x]Fjern</button></div></div>
+<path d="M60 42v10m-5-5h10" stroke="#423a20" stroke-width="2.7" stroke-linecap="round"/></svg><img id=thumb hidden alt=""><span id=filename>Last opp kvittering</span><small>Leses på enheten · JPG, PNG eller PDF · maks 10 MB</small><input style="position:absolute;width:1px;opacity:0" type=file id=file accept="image/jpeg,image/png,application/pdf"></label><div id=files class=row hidden><button type=button id=view>@[eye]Vis vedlegg</button><button type=button id=removeFile>@[x]Fjern</button></div>
+<div id=scanPanel hidden>
+  <div class=between><b id=scanText role=status></b><button type=button id=scanAction>Avbryt lesing</button></div>
+  <p id=scanExtra></p>
+  <details id=scanRaw hidden><summary>Vis avlest tekst</summary><pre></pre></details>
+  <button id=exchange type=button hidden></button><p id=fxNote role=status></p>
+</div></div>
 <div class=pair><label><span id=partyLabel>Leverandør</span><input name=party placeholder="F.eks. Elkjøp" required maxlength=120></label><label>Dato<input type=date name=date required></label></div>
 <div id=sale hidden><label>Kundens organisasjonsnummer eller adresse<input name=customer></label><div class=pair><label>Leveringsdato<input type=date name=delivery></label><label>Leveringssted<input name=place></label></div><label>Betalingsfrist<input type=date name=due></label></div>
+<details id=brDetails><summary id=brTitle>Kontroller leverandør i Brreg</summary>
+<label id=supplierLabel>Leverandørens org.nr. (valgfritt)<input name=supplierOrg inputmode=numeric maxlength=12 placeholder="9 sifre"></label>
+<p id=brPrivacy>Ved oppslag sendes bare organisasjonsnummeret til Brønnøysundregistrene.</p>
+<button type=button id=checkParty class=mint>@[building-2]Sjekk i Brreg</button>
+<p id=counterpartyResult role=status></p><button id=useBrName hidden type=button>Bruk registrert navn</button>
+</details>
 <div class=pair><label><span id=amountLabel>Beløp inkl. MVA (kr)</span><input name=amount inputmode=decimal placeholder="0,00" required></label><label>MVA-sats<select name=rate><option value="">Må avklares</option><option value=25>25 %</option><option value=15>15 %</option><option value=12>12 %</option><option value=0>Uten MVA</option></select></label></div>
-<div class=pmt><label id=payment>Betalt med<select name=pay><option value="1920 Bank / firmakort (debet)">1920 Bank / debetkort</option><option>2400 Leverandørgjeld (ubetalt)</option><option>1900 Kontanter</option><option>Privat utlegg</option><option>Kredittkort</option></select></label>
+<div class=pmt><label id=payment>Betalt med<select name=pay><option value="1920 Bank / firmakort (debet)">1920 Bank / debetkort</option><option>2400 Leverandørgjeld (ubetalt)</option><option>1900 Kontanter</option><option>Privat utlegg</option><option>Kredittkort</option><option value="">Velg betalingsmåte</option></select></label>
 <label>Referanse (valgfritt)<input name=reference placeholder="Bilagsnr. eller bestilling"></label></div><label>Beskrivelse<textarea name=note placeholder="Hva kjøpte du, og hva skal det brukes til?" required maxlength=1500></textarea></label>
 <label id=confirmRow hidden class=row><input type=checkbox name=confirmed> <span id=confirmText></span></label>
 <button type=button class=mint id=review>Se forslag og tips @[arrow-down]</button><button class=primary id=save form=entry>@[folder-plus]Legg i arkivet @[arrow-right]</button><p id=notice role=status></p>
@@ -89,7 +101,7 @@
 <details class=card><summary id=reviewCount>Spørsmål til regnskapsfører</summary><div class="card consultBox"><h3>@[list-checks]Spørsmål til regnskapsfører</h3><p id=planList></p><button id=consult class=mint>Last ned sjekkliste</button><small>Valgte tips følger også med i selskapets neste regnskapspakke. Egne notater holdes utenfor.</small></div>
 </details><details class=card><summary>Om kildene</summary><p>48 råd fra fem skannede dokumenter. Sidetallene viser til hver enkelt PDF. Kontroller vilkår og satser for riktig år.</p></details></div><div id=rules></div><button class=mint id=more>Vis flere tips</button><details class=card><summary>Offentlige API-er</summary>
 <p>Firmakortet kan hente offentlig informasjon fra Enhetsregisteret. Her kan du sjekke om Altinn viser tjenesten for MVA-melding.</p>
-<button id=checkApi>Sjekk Altinns ressursregister</button><p id=apiLog role=status></p>
+<p>På kvitteringer kan du sjekke leverandørens registrerte navn og MVA-status. Ved gjenkjent utenlandsk valuta kan du hente en veiledende kurs fra Norges Bank. Bare valutakode og dato sendes ved kursoppslag.</p><button id=checkApi>Sjekk Altinns ressursregister</button><a href="https://platform.altinn.no/resourceregistry/api/v1/resource/app_skd_mva-melding-innsending-v1" target="_blank" rel="noopener noreferrer">Åpne tjenestebeskrivelsen hos Altinn ↗</a><p id=apiLog role=status></p>
 <p>Oppslaget sjekker tjenestebeskrivelsen. Det sier ingenting om selskapets rettigheter. Innsending er ikke koblet til. Avklar systemtilgang, fullmakter og autentisering med systemleverandøren før bruk.</p>
 <a href="https://skatteetaten.github.io/api-dokumentasjon/api/innrapportering-amelding" target=_blank>A-melding API ↗</a> · <a href="https://skatteetaten.github.io/api-dokumentasjon/anvendelsesomraader/mvamelding" target=_blank>MVA-melding API ↗</a></details>
 <p>Utvalgte regler for 2026. Kontroller vilkår og oppdateringer før bruk. Kilde til temaer er de fem skannede utdragene av <a target=_blank href="https://www.sjekkregnskapet.no/bok">Skattekutt for gründere</a>. Enkelte skannesider er utydelige. Kildelenkene gir bakgrunn for vurderingen. Rådene er selvstendige vurderinger.</p>

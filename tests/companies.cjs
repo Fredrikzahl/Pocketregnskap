@@ -7,7 +7,7 @@ let put=(k,t)=>p.fill('[name='+k+']',t)
 const org=i=>String([0,123456785,123456793,123456807,123456815,123456823][i])
 for(let i=1;i<=5;i++){
 await p.selectOption('#company','new');await put('firm','Firma '+i);await put('org',org(i));await p.click('#add .primary');await p.waitForSelector('#dialog',{state:'hidden'})
-await put('party','Vendor'+i);await put('amount',String(i*110));await put('note','Papir')
+await put('party','Vendor'+i);await put('amount',String(i*110));await put('note','Papir');await p.selectOption('[name=pay]',{index:1})
 await p.setInputFiles('#file',{name:i+'.png',mimeType:'image/png',buffer:Buffer.from('test'+i)})
 }
 assert.equal(await p.locator('#company option[value=new]').count(),0)

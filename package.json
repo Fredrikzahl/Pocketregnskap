@@ -1,9 +1,12 @@
 {
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
+    "@tesseract.js-data/nor": "1.0.0",
     "fflate": "^0.8.4",
     "lucide-static": "^1.94.0",
-    "playwright": "^1.66.0"
+    "pdfjs-dist": "5.4.624",
+    "playwright": "^1.66.0",
+    "tesseract.js-core": "7.0.0"
   },
   "name": "pocketregnskap",
   "private": true,

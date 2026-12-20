@@ -6,7 +6,7 @@ p.setDefaultTimeout(7500);p.on('pageerror',e=>{errors.push(e);console.log('ERROR
 let click=s=>p.click(s),fill=(k,t)=>p.fill('#entry [name='+k+']',t),nav=i=>click('nav button:nth-child('+i+')')
 await p.goto(process.env.POCKET_TEST_URL)
 await p.check('#acceptTerms');await p.click('#makeProfile');await p.waitForSelector('#save:enabled')
-await click('#example');await click('#view');await p.waitForFunction(()=>document.querySelector('#panel img')?.naturalWidth>0);await click('#closePanel')
+await click('#example');await p.waitForFunction(()=>!runningScan,null,{timeout:45000});await click('#view');await p.waitForFunction(()=>document.querySelector('#panel img')?.naturalWidth>0);await click('#closePanel')
 await click('.tabs button:last-child');await fill('party','Kunde');await click('.tabs button:first-child')
 assert.equal(await p.inputValue('[name=party]'),'Papirhuset')
 await p.check('[name=confirmed]');assert.equal(await p.evaluate(()=>calc().tax),25000)

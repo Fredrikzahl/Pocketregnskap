@@ -24,7 +24,7 @@ try{
  await click('#reconsider');assert(!await p.isChecked('#acceptTerms'))
  await p.fill('#alias','Eksempel <Test>');await p.check('#acceptTerms');await click('#makeProfile');await wait('#save:enabled')
  const record=await saved();assert.equal(record.name,'Eksempel <Test>');assert.equal(record.version,'1.0');assert(record.acceptedAt);assert(record.terms.includes('eget ansvar'))
- await click('#example');await p.check('[name=confirmed]');await click('#save');await wait('#list .item')
+ await click('#example');await p.waitForFunction(()=>!runningScan,null,{timeout:45000});await p.check('[name=confirmed]');await click('#save');await wait('#list .item')
  await p.reload();await wait('#save:enabled');assert.deepEqual(await saved(),record)
  await click('nav button:nth-child(4)');await click('#showTerms');await wait('#receiptCopy')
  assert((await p.innerText('#panelBody')).includes(record.name))

@@ -155,12 +155,12 @@ function menu(){
 }
 function switchFirm(c){
  if(current.org!==c.org){
- drafts.set(current.org,{sales,attachment,editing,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
+ drafts.set(current.org,{sales,attachment,editing,editedDate,paymentEdited,registryInfo,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
  changeWage(c);current=c
  const d=drafts.get(c.org);drafts.delete(c.org)
  reset(d?.sales||false)
  if(d){
- editing=d.editing;attachment=d.attachment
+ editing=d.editing;attachment=d.attachment;editedDate=!!d.editedDate;paymentEdited=!!d.paymentEdited;restoreRegistry(d.registryInfo)
  for(const [k,value] of d.fields)v[k][typeof value==='boolean'?'checked':'value']=value
  }
  }
@@ -190,18 +190,23 @@ function openFirm(c){
  if(c)for(let el of profile.querySelectorAll('[name]'))if(c[el.name]!=null)el.value=c[el.name]
  P.org.readOnly=!!c;$('dialog').showModal();$('dialog').scrollTop=0
 }
+/* reader */
 const publicRoutes={br:'https://data.brreg.no/enhetsregisteret/api/enheter/',alt:'https://platform.altinn.no/resourceregistry/api/v1/resource/app_skd_mva-melding-innsending-v1'}
 async function lookup(k,id=''){
- const targets=[publicRoutes[k]+id]
+ const [code,date]=id.split('/')
+ const targets=[k==='fx'?'https://data.norges-bank.no/api/data/EXR/B.'+code+'.NOK.SP?format=csv&startPeriod='+date+'&endPeriod='+date+'&locale=no':publicRoutes[k]+id]
  if(['localhost','127.0.0.1'].includes(location.hostname))targets.unshift('/oppslag/'+k+'/'+id)
  for(const url of targets)try{
  const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
- if(res.ok)return await res.json()
+ if(res.ok){
+   if(k==='fx'){const body=await res.text();if(body.includes('OBS_VALUE'))return body}
+   else return await res.json()
+ }
  }catch{}
  throw Error()
 }
 $('brbtn').onclick=async()=>{
- let n=P.org.value,key=++loadingOrg
+ let n=P.org.value.replace(/\s/g,''),key=++loadingOrg;P.org.value=n
  if(!orgValid(n))return $('brmsg').textContent='Sjekk organisasjonsnummeret og kontrollsifferet.'
  $('brmsg').textContent='Henter offentlige opplysninger …'
  try{
@@ -217,7 +222,7 @@ $('brbtn').onclick=async()=>{
 $('checkApi').onclick=async()=>{
  $('apiLog').textContent='Henter tjenestebeskrivelse …'
  try{let r=await lookup('alt');$('apiLog').textContent=r.title.nb+' · '+r.hasCompetentAuthority.name.nb+' · '+r.identifier}
- catch{$('apiLog').textContent='Oppslaget feilet. Bruk lokal server eller sjekk tilkoblingen.'}
+ catch{$('apiLog').textContent='Direkte oppslag er utilgjengelig. Åpne tjenestebeskrivelsen hos Altinn eller bruk den lokale serveren.'}
 }
 profile.onsubmit=async e=>{
  e.preventDefault()
@@ -440,10 +445,10 @@ function checks(a,all,c){
 }
 function page(i){if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3)portfolio();if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
-function reset(s){sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
+function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
 function snapshot(){
- return {editing,attachment,fields:[...f.querySelectorAll('input:not([type=file]),textarea,select')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value])}
+ return {editing,attachment,editedDate,paymentEdited,registryInfo,fields:[...f.querySelectorAll('input:not([type=file]),textarea,select')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value])}
 }
 function dirty(d){
  return !!(d&&(d.attachment||d.editing||d.fields.some(([k,x])=>k==='date'?x!==today():k==='pay'?x!==v.pay.options[0].value:!!x)))
@@ -459,12 +464,12 @@ function swap(type){
  parked.delete(draftKey(type))
  reset(type)
  if(!d)return
- editing=d.editing;attachment=d.attachment
+ editing=d.editing;attachment=d.attachment;editedDate=!!d.editedDate;paymentEdited=!!d.paymentEdited;restoreRegistry(d.registryInfo)
  for(const [k,x] of d.fields)v[k][typeof x==='boolean'?'checked':'value']=x
  draw()
 }
 tabs.forEach((b,i)=>b.onclick=()=>swap(!!i))
-function attach(a){if(a&&(!['image/jpeg','image/png','application/pdf'].includes(a.type)||a.size>10000000||!a.size))return alert('Velg en gyldig JPG, PNG eller PDF inntil 10 MB.');attachment=a;v.confirmed.checked=false;$('file').value='';draw()}
+function attach(a,demo=false){if(a&&(!['image/jpeg','image/png','application/pdf'].includes(a.type)||a.size>10000000||!a.size))return alert('Velg en gyldig JPG, PNG eller PDF inntil 10 MB.');detachSuggestions();attachment=a;v.confirmed.checked=false;$('file').value='';if(a)processFile(a,demo);else draw()}
 $('file').onchange=e=>{if(e.target.files.length)attach(e.target.files[0])};$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();attach(e.dataTransfer.files[0])};$('removeFile').onclick=()=>attach(null)
 const panel=$('panel'),content=$('panelBody')
 let previewURL='',lastFile=null,thumbURL='',toastTime
@@ -492,6 +497,11 @@ $('clearDraft').onclick=()=>{
  reset(sales);tabs[+sales].focus()
 }
 function drawState(a){
+ scanView()
+ v.pay.required=!sales&&!!attachment
+ $('brTitle').textContent=sales?'Kontroller kunde i Brreg':v.supplierOrg.value?'Sjekk org.nr. '+v.supplierOrg.value+' i Brreg':'Kontroller leverandør i Brreg'
+ $('supplierLabel').hidden=sales
+ $('brPrivacy').textContent=(sales?'Bruk ni sifre i kundefeltet ovenfor. ':'')+'Ved oppslag sendes bare organisasjonsnummeret til Brønnøysundregistrene.'
  $('total').classList.toggle('long',a.gross>=10000000);const modified=dirty(snapshot())
  $('clearDraft').hidden=!modified
  $('clearDraft').lastChild.textContent=editing?'Avbryt':'Tøm skjema'
@@ -506,16 +516,14 @@ function drawState(a){
   if(!$('thumb').hidden)$('thumb').src=thumbURL=URL.createObjectURL(attachment)
   else $('thumb').removeAttribute('src')
  }
- $('drop').querySelector('small').textContent=attachment?'Velg en annen fil':'JPG, PNG eller PDF · maks 10 MB'
+ $('drop').querySelector('small').textContent=attachment?'Velg en annen fil':'Leses på enheten · JPG, PNG eller PDF · maks 10 MB'
  tabs.forEach((b,i)=>b.classList.toggle('hasDraft',parked.has(draftKey(!!i))))
  $('vat').previousElementSibling.textContent=a.rate===''?'MVA ikke valgt':+a.rate&&!a.confirmed?'MVA før bekreftelse':'Beregnet MVA'
 }
 $('example').onclick=()=>{
  if(sales||current.org!=='demo'||dirty(snapshot()))return
- v.party.value='Papirhuset';v.amount.value='1 250,00';v.reference.value='K-142'
- v.note.value='Kopipapir til kontoret';v.date.value='2026-03-12';v.rate.value='25'
- attach(new File([Uint8Array.from(atob('{{DEMO_RECEIPT}}'),c=>c.charCodeAt(0))],'K-142.png',{type:'image/png'}))
- toast('Eksempel lagt inn. Sjekk vedlegget og vurder MVA.')
+ attach(new File([Uint8Array.from(atob('{{DEMO_RECEIPT}}'),c=>c.charCodeAt(0))],'K-142.png',{type:'image/png'}),true)
+
 }
 const categories=[[/programvare|lisens|adobe|microsoft|software|chatgpt/,'6420 Leie av datasystemer'],[/papir|blekk|kontorrekvisita|penn|toner/,'6800 Kontorrekvisita'],[/markedsføring|annonse|reklame/,'7320 Reklame'],[/regnskapsfør|regnskapstjen/,'6700 Revisjon og regnskap'],[/internett|bredbånd|mobilabonnement|telefoni/,'6900 Telefon og internett'],[/porto|frimerke/,'6940 Porto'],[/verktøy|drill/,'6500 Verktøy'],[/skjerm|datamaskin|laptop|\bpc\b|tastatur|stol|skrivebord/,'6540 Inventar'],[/hotell|flybillett|togbillett|taxi|reise/,'7140 Reisekostnad'],[/husleie|kontorleie/,'6300 Leie av lokaler']]
 function calc(){
@@ -524,7 +532,16 @@ let raw=x.amount.replace(/\s/g,'').replace(',','.'),amount=/^\d{1,10}(\.\d{1,2})
 v.amount.setCustomValidity(amount?'':'Oppgi et positivt beløp med maks to desimaler.')
 v.due.setCustomValidity(sales&&x.due<x.date?'Fristen må være etter eller lik datoen.':'')
 let n=x.note.toLowerCase(),r=Number(x.rate),registered=current.registered==='Ja',meal=!sales&&/restaurant|servering|lunsj|middag|representasjon|kundemåltid/.test(n),mixed=/privat|blandet|delvis/.test(n),foreign=/utland|utenland|import|eksport|chatgpt|google ads/.test(n),cash=!sales&&x.pay.startsWith('1900'),asset=!sales&&/maskin|utstyr|inventar|verktøy|drill|skjerm|\bpc\b|laptop|møbel/.test(n),risk=matchBook(n).some(t=>t[6]==='!')||(!sales&&((/matvare|dagligvare/.test(n)&&r===25)||(/overnatting|hotell/.test(n)&&r&&r!==12)))||!!(current.since&&x.date<current.since)||/frokost|blandede satser/.test(n)||meal||mixed||foreign||cash&&amount>=1000000||/personbil|gave|flere satser/.test(n)
-let advice=[],warn=(a,b)=>advice.push([a,b]),ok=r&&registered&&!risk
+const scan=!sales&&attachment?scans.get(attachment):null
+const conflict=!sales&&registryInfo?.vat===false&&r>0
+const amountChanged=scan?.total&&scan.total!==amount&&!scan.currency&&!scan.block
+let advice=[],warn=(a,b)=>advice.push([a,b]),ok=r&&registered&&!risk&&!scan?.block&&!conflict
+for(const msg of scan?.warnings||[])warn('Kontroller bilaget',msg)
+if(amountChanged)warn('Avvik fra avlest beløp','Leseren fant '+money(scan.total)+'. Sjekk beløpet på originalen.')
+if(conflict)warn('Kontroller leverandørens MVA-status','Brreg viser ingen registrering i dag. Avklar status på kjøpstidspunktet før fradrag.')
+if(registryInfo&&x.party.trim().toLowerCase()!==registryInfo.name.trim().toLowerCase())warn('Navn avviker fra Brreg','Kontroller at '+registryInfo.name+' er riktig motpart.')
+if(registryInfo?.flags.length)warn('Kontroller motparten',registryInfo.flags.join(' · '))
+if(!sales&&x.supplierOrg&&!orgValid(x.supplierOrg.replace(/\s/g,'')))warn('Kontroller org.nr.','Leverandørens organisasjonsnummer er ugyldig.')
 $('confirmRow').hidden=!ok;$('confirmText').textContent=sales?'Salget er avgiftspliktig med valgt sats':'MVA er dokumentert og kjøpet gir fullt fradrag'
 if(!ok)v.confirmed.checked=false
 let use=ok&&v.confirmed.checked,tax=Math.round(amount*r/(sales?100:100+r)),gross=sales?amount+tax:amount,net=gross-(use?tax:0)
@@ -534,13 +551,14 @@ if(sales&&x.delivery&&x.delivery.slice(0,4)!==x.date.slice(0,4))warn('Levering o
 if(meal)advice.push(3)
 if(cash||(!sales&&amount>=1000000))advice.push(2)
 if(mixed||foreign||risk&&!meal&&!cash)warn('Særskilt vurdering','Avklar privatandel, fradragsbegrensninger eller utenlandsk avgiftsbehandling. Skill ulike satser.')
-if(!x.date.startsWith('2026'))warn('Sjekk regelåret','Regelhjelpen gjelder 2026. Sjekk satsene for valgt år.')
+if(x.date&&!x.date.startsWith('2026'))warn('Sjekk regelåret','Regelhjelpen gjelder 2026. Sjekk satsene for valgt år.')
 if(asset)warn('Utstyr eller driftsmiddel?','Oppgi forventet levetid og om kjøpet er del av et større anlegg. Avklar direkte kostnadsføring mot avskrivning.')
 if(!registered){if(!sales)advice.push(4);if(r||sales)warn('Kontroller MVA-status','Selskapet er ikke bekreftet MVA-registrert. Avklar registrering før fakturering med MVA.')}
 if(!sales&&!attachment&&amount)warn('Vedlegg mangler','Legg ved originalbilaget før overlevering.')
 if(x.rate===''&&amount)warn('MVA uavklart','Sjekk satsen og eventuelle separate avgiftslinjer.')
 if(ok&&!use)warn('Bekreft MVA',sales?'Kontroller avgiftsplikten før du bekrefter i skjemaet.':'Kontroller fradragsretten i skjemaet. Inntil da vises hele beløpet som kostnad.')
-if(!sales&&!/^\d/.test(x.pay))warn('Avklar motkonto','Oppgi hvem som betalte og legg ved betalingsdokumentasjon.')
+if(!sales&&!x.pay)warn('Velg betalingsmåte','Kontroller hvem som betalte. Appen kan ikke fastslå hvilket kort som ble brukt.')
+else if(!sales&&!/^\d/.test(x.pay))warn('Avklar motkonto','Oppgi hvem som betalte og legg ved betalingsdokumentasjon.')
 if(sales&&current.registered!=='Ja'){
  let start=new Date(x.date+'T00:00Z')
  if(!isNaN(start)){start.setUTCFullYear(start.getUTCFullYear()-1)
@@ -553,16 +571,16 @@ if(!sales&&/hotell|overnatting/.test(n))warn('Spesifiser fakturaen','Skill ut fr
 if(!sales&&/matvare|dagligvare/.test(n)&&r===25)warn('Sjekk satsen','Matvarer har vanligvis 15 %. Skill ut servering og andre varer.')
 if(!sales&&/overnatting|hotell/.test(n)&&r&&r!==12)warn('Sjekk satsen','Overnatting har normalt 12 %. Sjekk oppdelingen på bilaget.')
 let acct=sales?(r===25?'3000 Salgsinntekt':r===15?'Avklar salg med middels sats':r===12?'Avklar salg med lav sats':'Avklar fritatt eller unntatt salg'):categories.find(([re])=>re.test(n))?.[1]||'Avklar kostnadskonto'
-if(risk||asset&&amount>=3000000||sales&&r&&!use)acct='Avklar konto'
+if(scan?.block||risk||asset&&amount>=3000000||sales&&r&&!use)acct='Avklar konto'
 let lines=[],push=(d,a,c)=>lines.push([d,a,c])
 if(sales){if(x.rate!==''&&(!r||use)){push('Debet','1500 Kundefordringer',gross);push('Kredit',acct,net);if(use)push('Kredit',r===25?'2700 Utgående MVA':'Avklar utgående MVA-konto',tax)}}
 else{push('Debet',acct,net);if(use)push('Debet',r===25?'2710 Inngående MVA':'Avklar inngående MVA-konto',tax);push('Kredit',/^\d/.test(x.pay)?x.pay:'Avklar motkonto',gross)}
 if(amount&&lines.some(l=>l[1].startsWith('Avklar')))warn('Konto må vurderes','Oppgi formål og type vare eller tjeneste til regnskapsfører.')
 if(!sales&&r&&!use&&!ok)warn('Bruttobeløp','Ingen MVA er trukket fra i forslaget.')
-return {...x,confirmed:!!use,org:current.org,firm:current.firm,sales,attachment,cents:amount,gross,tax,lines,advice}}
-function draw(){let a=calc();drawState(a);$('filename').textContent=attachment?.name||'Last opp kvittering';$('files').hidden=!attachment;$('total').textContent=sales&&(a.rate===''||+a.rate&&!a.confirmed)?'Uavklart':money(a.gross);$('vat').textContent=a.rate===''?'–':money(a.tax);$('lines').innerHTML=!a.cents?'<p class="guide">Fyll inn beløp og beskrivelse for å se forslag til debet og kredit.</p>':a.lines.length?a.lines.map(([d,k,c])=>'<div class=line><span>'+esc(k.replace('Bank / firmakort (debet)','Bank / debetkort'))+'</span><span class=side>'+d+'</span><b>'+money(c)+'</b></div>').join(''):'<p>Avklar MVA før kontering.</p>';$('alerts').innerHTML=a.advice.map(t=>tip(t,true)).join('');$('tips').innerHTML=related(a.note)+(matchBook(a.note).length?'':extra.filter(t=>t[4]?.test(a.note.toLowerCase())).map(card).join('')+tip(sales?5:0));$('save').disabled=!ready;$('save').childNodes[1].textContent=editing?'Lagre endringer':'Legg i arkivet'}
-f.oninput=e=>{if(['rate','pay','note','amount','date','party'].includes(e.target.name))v.confirmed.checked=false;draw()}
-f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
+return {...x,reader:scan?{source:scan.source,warnings:scan.warnings,block:scan.block}:null,registryInfo,confirmed:!!use,org:current.org,firm:current.firm,sales,attachment,cents:amount,gross,tax,lines,advice}}
+function draw(){let a=calc();drawState(a);$('filename').textContent=attachment?.name||'Last opp kvittering';$('files').hidden=!attachment;$('total').textContent=sales&&(a.rate===''||+a.rate&&!a.confirmed)?'Uavklart':money(a.gross);$('vat').textContent=a.rate===''?'–':money(a.tax);$('lines').innerHTML=!a.cents?'<p class="guide">Fyll inn beløp og beskrivelse for å se forslag til debet og kredit.</p>':a.lines.length?a.lines.map(([d,k,c])=>'<div class=line><span>'+esc(k.replace('Bank / firmakort (debet)','Bank / debetkort'))+'</span><span class=side>'+d+'</span><b>'+money(c)+'</b></div>').join(''):'<p>Avklar MVA før kontering.</p>';$('alerts').innerHTML=a.advice.map(t=>tip(t,true)).join('');$('tips').innerHTML=related(a.note)+(matchBook(a.note).length?'':extra.filter(t=>t[4]?.test(a.note.toLowerCase())).map(card).join('')+tip(sales?5:0));$('save').disabled=!ready||!!scans.get(attachment)?.pending;$('save').childNodes[1].textContent=editing?'Lagre endringer':'Legg i arkivet'}
+f.oninput=e=>{if(['rate','pay','note','amount','date','party','supplierOrg','customer'].includes(e.target.name))v.confirmed.checked=false;draw()}
+f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(scans.get(attachment)?.pending)return;if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
 $('save').disabled=true
 try{await writeEntry(a)}catch{return alert('Kunne ikke lagre. Sjekk vedlegget og ledig lagringsplass.')}finally{$('save').disabled=false}
 rows=[a,...rows.filter(x=>x.id!==a.id)];if(current.org===a.org){reset(false);clearSearch();page(1);toast('Lagret i arkivet · '+a.party)}else drafts.delete(a.org)}
@@ -586,7 +604,9 @@ const notes=checks(a,all,current)
  let [edit,del]=item.querySelectorAll('button')
  if(a.attachment){let see=document.createElement('button');see.textContent='Vis vedlegg';see.onclick=()=>showFile(a.attachment);del.before(see)}
  del.className='danger'
-edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);editing=a.id;attachment=a.attachment;for(let k of ['party','date','amount','rate','pay','note','customer','delivery','place','due','reference'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed;draw();page(0)}
+edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);editing=a.id;attachment=a.attachment;editedDate=true;paymentEdited=true;restoreRegistry(a.registryInfo)
+if(attachment&&a.reader)scans.set(attachment,{...a.reader,message:'Lagret bilag · kontroller feltene mot originalen'})
+for(let k of ['supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed;draw();page(0)}
 del.onclick=async()=>{if(confirm('Slette registreringen og eventuelt vedlegg fra denne nettleseren?')){await dbop('entries',s=>s.delete(a.id));rows=rows.filter(x=>x.id!==a.id);if(editing===a.id)reset(false);for(const [k,d] of parked)if(d.editing===a.id)parked.delete(k);archive()}}
 $('list').append(item)}
 }
@@ -618,7 +638,7 @@ $('exportBtn').onclick=()=>{
  $('confirmExport').onclick=async()=>{const button=$('confirmExport');button.disabled=true;try{if(await downloadPackage(c,all,full,month)&&button.isConnected)panel.close()}finally{button.disabled=false}}
 }
 async function downloadPackage(c,all,full,month){
-let files={},report=['POCKET-REGNSKAP  /  '+c.firm+'  /  '+c.org,'MVA-registrert: '+c.registered,'Utkast for manuell kontroll. Ingen fakturaer er sendt eller bokført. Beløp i NOK.'],csv=[['ID','Firma','Org.nr','Dato','Type','Motpart','Beskrivelse','MVA-sats','Konto','Debet','Kredit','Vedlegg','Merknader']]
+let files={},report=['POCKET-REGNSKAP  /  '+c.firm+'  /  '+c.org,'MVA-registrert: '+c.registered,'Utkast for manuell kontroll. Ingen fakturaer er sendt eller bokført. Beløp i NOK.'],csv=[['ID','Firma','Org.nr','Dato','Type','Motpart','Leverandør org.nr.','Beskrivelse','MVA-sats','Konto','Debet','Kredit','Vedlegg','Merknader']]
 let review=['AVKLARINGER · '+c.firm+' · '+c.org,'Kontroller alle forslag mot kontoplan, dokumentasjon og avgiftskoder.']
 report.push('Adresse: '+(c.addr||'mangler'),'Organisasjonsform: '+(c.legal||'ukjent'),'Bank: '+(c.bank||'mangler'),'Kontakt: '+[c.contact,c.email,c.phone].join(' '),'Regnskapsfører: '+[c.accountant,c.to,c.system].join(' '),'MVA-termin: '+(c.term||'ukjent')+' · Registrert fra '+(c.since||'ukjent'))
 try{for(let a of all){
@@ -626,8 +646,8 @@ let name=a.attachment?'bilag/'+a.id+'.'+({'image/jpeg':'jpg','image/png':'png','
 if(name)files[name]=new Uint8Array(await a.attachment.arrayBuffer())
 let warnings=checks(a,full,c).join(' | '),type=a.sales?'Fakturagrunnlag':'Kjøp'
 if(warnings)review.push(a.date+' · '+a.party+' · '+a.id+' – '+warnings)
-report.push('','---------------------------------',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer,'Referanse: '+(a.reference||'ikke oppgitt'),a.note,(a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(a.confirmed?'ja':'nei'),name,...a.lines.map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
-for(let [d,k,n] of a.lines.length&&!(a.confirmed&&matchBook(a.note,c).some(t=>t[6]==='!'))?a.lines:[['','Avventer avklaring',0]])csv.push([a.id,c.firm,c.org,a.date,type,a.party,a.note,a.rate,k,d==='Debet'?decimal(n):'',d==='Kredit'?decimal(n):'',name,warnings])
+report.push('','---------------------------------',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer, a.supplierOrg?'Leverandørens org.nr.: '+a.supplierOrg:'',a.registryInfo?'Brreg ved kontroll: '+a.registryInfo.name+' · '+a.registryInfo.id+' · '+(a.registryInfo.checkedAt||'')+' · MVA-registrert: '+(a.registryInfo.vat===true?'Ja':a.registryInfo.vat===false?'Nei':'Uavklart'):'',a.reader?.source?'Avlest med '+a.reader.source+' · kontroller originalen':'','Referanse: '+(a.reference||'ikke oppgitt'),a.note,(a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(a.confirmed?'ja':'nei'),name,...a.lines.map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
+for(let [d,k,n] of a.lines.length&&!a.reader?.block&&!(a.confirmed&&matchBook(a.note,c).some(t=>t[6]==='!'))?a.lines:[['','Avventer avklaring',0]])csv.push([a.id,c.firm,c.org,a.date,type,a.party,a.supplierOrg||'',a.note,a.rate,k,d==='Debet'?decimal(n):'',d==='Kredit'?decimal(n):'',name,warnings])
 }
 function decimal(n){return(n/100).toFixed(2).replace('.',',')}
 if(chosen(c).length)files['Sjekkliste.txt']=fflate.strToU8(consultText(c))

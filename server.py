@@ -1,5 +1,6 @@
 """Kjør med Python 3, åpne http://localhost:8151/"""
 import os
+import advisor
 from passkeys import KeyErrorResponse
 from vault import Vault, Refused
 os.umask(0o077)
@@ -18,6 +19,8 @@ class Handler(h.BaseHTTPRequestHandler):
    if not 0<n<=160000000:return self.send_error(413)
    request=json.loads(self.rfile.read(n))
    result=vault.call(request,self.headers.get('X-Pocket',''))
+   if request.get('op')=='advisor':
+    result={'indices':advisor.select_topics(request.get('question'),request.get('topics'))}
    status=200
   except (Refused, KeyErrorResponse) as e:
    result={'error':str(e)}
@@ -46,6 +49,8 @@ class Handler(h.BaseHTTPRequestHandler):
   if self.path=='/':
    body=pathlib.Path(__file__).with_name('Pocket-regnskap.html').read_bytes()
    body=body.replace(b'<html lang="nb">',b'<html lang="nb" data-server="setup">' if vault.setup else b'<html lang="nb" data-server="login">',1)
+   if advisor.enabled():
+    body=body.replace(b'<html lang="nb" data-server',b'<html lang="nb" data-advisor="yes" data-server',1)
    kind='text/html; charset=utf-8'
   else:
    if re.fullmatch('/oppslag/br/[0-9]{9}',self.path):url='https://data.brreg.no/enhetsregisteret/api/enheter/'+self.path[-9:]

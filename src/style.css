@@ -272,3 +272,16 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
  .calTop button{padding:8px;min-height:42px}
  .calLegend{gap:5px;font-size:12px}
 }
+#adviceBoard{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:18px 0}
+#adviceBoard>*{min-width:0}
+#adviceBoard h2{margin:0 0 12px;font-size:19px}
+#adviceBoard small{display:block;line-height:1.5;margin-top:12px}
+#askPocket .row{flex-wrap:wrap;margin:12px 0}
+#askPocket .row button{background:#e8f5ef;color:#095945}
+.adviceItem{border-top:1px solid #dce4e0;padding:12px 0;overflow-wrap:anywhere}
+.adviceItem button{white-space:normal;display:block;text-align:left;color:#00614f;min-height:44px;max-width:100%;margin:4px 0}
+#answer .tip{margin-top:12px}
+@media(max-width:820px){#adviceBoard{grid-template-columns:1fr}}
+#taxScenario{margin-top:16px;padding:14px;border-radius:14px;background:#e8f6ef}
+#taxScenario label{margin:10px 0}
+#scenarioOutput{font-weight:700;color:#0d594a}

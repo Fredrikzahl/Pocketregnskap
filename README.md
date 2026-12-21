@@ -73,3 +73,7 @@ node tests/secure.cjs wk
 ```
 
 Testene starter en midlertidig lokal server med den ferdige HTML-filen. De kontrollerer blant annet bilde- og PDF-lesing uten nettverk, vilkår, lagring, bilag, tips, lønn, eksport og skillet mellom selskaper. Bruk `CHROMIUM_PATH` eller `WEBKIT_PATH` for å velge en lokal nettleser som støttes av Playwright.
+
+## Spør Pocket
+
+Under Tips kan eier og regnskapsfører åpne kontrollpunkter på lagrede kjøp, finne råd med kilder og beregne et skatteeksempel for ordinære AS (2026). Lokalt søk er standard. Serveren kan bruke en valgfri Ollama-modell på samme maskin til valg av temaer. Se [Start her](docs/Start-her.txt) for databehandling og oppsett. Ingen modellvekter følger med.

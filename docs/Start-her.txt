@@ -67,3 +67,17 @@ Eier ser alle frister. Lønnsansvarlig ser a-melding og inntektsmelding på løn
 Kontroller datoer hos Skatteetaten og Brønnøysundregistrene.
 https://www.skatteetaten.no/bedrift-og-organisasjon/starte-og-drive/frister-gebyrer-og-tilleggsskatt/frister-og-oppgaver/
 https://www.brreg.no/innsending-av-arsregnskap/
+
+SPØR POCKET
+Åpne Tips (på mobil under Mer). Eier og regnskapsfører ser kontrollpunkter for aktivt selskap. Oversikten gjelder lagrede kjøp på tvers av perioder. Mulige duplikater har samme leverandørnavn, dato og beløp. Sammenlign originalene. Ett kjøp kan gi flere kontrollpunkter. Ingen kjøp endres eller slettes automatisk.
+
+Spør om for eksempel kundemiddag, hjemmekontor eller bonus. Velg Ta opp med regnskapsfører for å legge temaet på sjekklisten. Sjekk primærkilden og riktig inntektsår. Appen kan overse viktige forhold eller vise irrelevante råd. Den kjenner ikke hele regnskapet.
+
+For ordinære AS i 2026 viser Hva kan et glemt fradrag bety forskjellen mellom beregnet skatt med og uten den ekstra kostnaden. Kontroller resultatet etter fremførbart underskudd. Bruk kun kostnader som gir direkte fradrag i dette året og ikke allerede er ført. Vurder eventuell aktivering, privatandel og inngående MVA før beregningen. Verken MVA-oppgjør eller framtidig underskudd inngår i effekten.
+
+VALGFRI LOKAL SPRÅKMODELL
+Uten ekstra oppsett bruker appen lokalt ordsøk. Har du Ollama med en allerede nedlastet lokal modell på Mac, kan du starte serveren fra Terminal i appmappen. Eksempel for en lokalt installert qwen3:4b-modell.
+
+POCKET_OLLAMA_MODEL=qwen3:4b bash Start-Pocket.command
+
+Ved Finn råd sendes bare det skrevne spørsmålet og listen over aktuelle temaer og nøkkelord til Ollama på 127.0.0.1 port 11434. Bruk en ren lokal modell, slå av skytjenester og unngå personopplysninger i spørsmål. Modellen velger inntil tre emner. Rådene hentes fra tipsbiblioteket. Modellen kan ikke endre bilag, foreslå egne beløp eller sende noe inn. Ved feil eller manglende svar forsøker appen lokalt ordsøk. Start på vanlig måte for å bruke løsningen uten språkmodell.

@@ -27,6 +27,16 @@ class CompanyAccess(unittest.TestCase):
         self.rev=r.get('revision',self.rev)
         return r
 
+    def test_advisor_access(self):
+        for role in ['regnskap','lonn','registrer']:
+            code=self.op('access',user=role,role=role)['code']
+            member=self.login(role,code)['token']
+            if role=='regnskap':
+                self.assertEqual(self.op('advisor',member),{})
+            else:
+                with self.assertRaises(Refused):
+                    self.op('advisor',member)
+
     def test_deadline_access(self):
         code=self.op('access',user='kontroll',role='regnskap')['code']
         reviewer=self.login('kontroll',code)['token']

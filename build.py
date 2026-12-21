@@ -26,7 +26,7 @@ blobs['nor'] = (N/'@tesseract.js-data/nor/4.0.0_best_int/nor.traineddata.gz').re
 tags = ''.join(f'<script type="application/octet-stream" id="bundle-{k}">{encode(v)}</script>\n' for k,v in blobs.items())
 js = (src/'app.js').read_text().replace('{{DEMO_RECEIPT}}',encode((src/'K-142.png').read_bytes()))
 js = js.replace('/* reader */', (src/'receipt.js').read_text())
-js = js.replace('/* tools */', (src/'passkeys.js').read_text()+'\n'+(src/'controls.js').read_text()+'\n'+(src/'filings.js').read_text()+'\n'+(src/'calendar.js').read_text())
+js = js.replace('/* tools */', (src/'passkeys.js').read_text()+'\n'+(src/'controls.js').read_text()+'\n'+(src/'filings.js').read_text()+'\n'+(src/'calendar.js').read_text()+'\n'+(src/'advisor.js').read_text())
 s = (src/'index.html').read_text().replace('{{CSS}}',(src/'style.css').read_text()).replace('{{APP}}',js)
 s = re.sub(r'@\[([\w-]+)\]', icon, s)
 s = s.replace('FONTDATA',encode((N/'@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2').read_bytes()))

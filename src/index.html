@@ -120,6 +120,21 @@
 <details class="card ledger"><summary>Vis debet og kredit</summary><div id=lines></div><small>Kontrolleres av regnskapsfører før bokføring</small></details><div id=alerts aria-live=polite></div><div id=tips></div></aside></div></section>
 <section hidden><h1>Oppfølging og arkiv</h1><div class=between><p id=count></p><button class=mint id=exportBtn>@[package-open]Se regnskapspakke</button></div><div id=searchrow hidden><label>Søk i arkivet<input id=findEntry type=search placeholder="Navn, beskrivelse eller referanse"></label><label>Vis<select id=filterState><option value="">Alle registreringer</option><option value="ready">Til kontroll</option><option value="waiting">Venter på svar</option><option value="expert">Faglig vurdering</option><option value="done">Godkjent</option><option value="review">Alle med avvik</option><option value="buy">Kjøp</option><option value="sale">Fakturagrunnlag</option></select></label><label>Periode<select id=period></select></label></div><p id=matches role=status></p><div id=list></div></section>
 <section hidden><h1>Tips og kontroll</h1><p id=context></p>
+<div id=adviceBoard>
+<div class=card><h2>Dette bør du sjekke</h2><p id=adviceCount></p>
+<div id=adviceList></div><button id=adviceMore hidden></button>
+<small>Alle perioder · Beløpene viser kjøpssummen inkl. MVA. Velg et kjøp for å åpne bilaget.</small>
+<details id=taxScenario><summary>Hva kan et glemt fradrag bety?</summary>
+<p>Regneeksempel for AS med 22 % skatt i 2026. Bruk bare en dokumentert kostnad som kan trekkes fra i år og som ikke allerede er med i resultatet.</p>
+<label>Skattemessig resultat etter tidligere underskudd, kr<input id=incomeBase inputmode=decimal></label>
+<label>Ekstra kostnad uten fradragsberettiget MVA, kr<input id=extraExpense inputmode=decimal></label>
+<p id=scenarioOutput role=status></p>
+<small>Avgrenset til årets positive resultat. Ingen beregning av fremtidig skattevirkning. Endrer ikke regnskapet. <a href="https://info.altinn.no/starte-og-drive/skatt-og-avgift/skatt/skatt-for-aksjeselskap/" target=_blank rel="noopener noreferrer">Altinn ↗</a></small></details></div>
+<form class=card id=askPocket><h2>Spør Pocket</h2>
+<label>Hva lurer du på?<input id=askTopic required maxlength=300 placeholder="Kan jeg få fradrag for hjemmekontor?"></label>
+<div class=row><button type=button data-prompt="Hvilke krav gjelder for hjemmekontor?">Hjemmekontor</button><button type=button data-prompt="Hvordan dokumenterer jeg en kundemiddag?">Kundemiddag</button><button type=button data-prompt="Hva koster bonus?">Bonus</button></div>
+<button id=askButton class=primary>Finn råd</button><small id=adviceMode>Lokalt søk i tipsbiblioteket. Sjekk vilkår og regelår med regnskapsføreren.</small>
+<div id=answer aria-live=polite></div></form></div>
 <div id=filters><label>Søk etter et tema<input type=search id=searchTips placeholder="Søk i tips, f.eks. bonus"></label><label>Vis tips<select id=topic><option>Alle</option><option>Skatt</option><option>MVA</option><option>Lønn</option><option>Bilag</option><option>Bolig</option><option>Plan</option><option>Mine spørsmål</option></select></label>
 <label>Dokument<select id=partSelect><option value="">Alle kilder</option><option value="5">Konfirmasjonsgaver og førerkort</option><option value="1">Utbytteskatten var 15 000 kr.</option><option value="3">Case 1</option><option value="4">Case 5</option><option value="2">Bør du ha regnskapsfører</option></select></label></div><p id=found role=status></p><div id=kit><details class=card><summary>Skatt og MVA</summary><div class="card summary" id=finance></div>
 <div id=priorities></div>

@@ -341,6 +341,9 @@ class Vault:
             if challenge:
                 return challenge
         result={}
+        if op=='advisor':
+            require(role in ('eier','regnskap'))
+            return {}
         if op=='verify':
             return {}
         if op=='firm':

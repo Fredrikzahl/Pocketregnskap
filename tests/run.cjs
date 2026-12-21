@@ -10,7 +10,7 @@ const server = http.createServer((req, res) => {
 })
 server.listen(0, '127.0.0.1', async () => {
   const wk = process.argv.includes('wk')
-  const suites = ['calendar', 'profile', 'workflows', 'receipts']
+  const suites = ['advisor', 'calendar', 'profile', 'workflows', 'receipts']
   if (!wk) suites.push('companies')
   try {
     for (const suite of suites) {

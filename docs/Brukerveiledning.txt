@@ -39,3 +39,6 @@ Velg «Ta opp med regnskapsfører» i tipsbiblioteket eller direkte i relevante 
 
 FRISTER
 Trykk Vis kalender på forsiden. Legg inn egne frister med + Frist, eller åpne en oppgave for å justere dato og bekrefte at den er utført. Gul er åpen, rød er forfalt eller inntil tre dager unna, og grønn er manuelt bekreftet. Kun testdata. Ingen synkronisering med Altinn. Se Start-her.txt for rapporteringsvalg og avgrensninger.
+
+SPØR POCKET
+Velg Tips eller Mer → Tips på mobil. Åpne et kontrollpunkt for å se kjøpet i arkivet. Bruk Finn råd for lokalt søk i tipsbiblioteket. Du kan merke treff som spørsmål til regnskapsfører. Demoen bruker et eksempel med ordinær AS-skatt for 2026. Unngå reelle regnskapsopplysninger i demoen.

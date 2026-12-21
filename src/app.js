@@ -161,7 +161,7 @@ function menu(){
 }
 function switchFirm(c){
  if(current.org!==c.org){
- drafts.set(current.org,{sales,attachment,editing,editedDate,paymentEdited,registryInfo,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
+ clearAdvice();drafts.set(current.org,{sales,attachment,editing,editedDate,paymentEdited,registryInfo,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
  changeWage(c);current=c
  const d=drafts.get(c.org);drafts.delete(c.org)
  reset(d?.sales||false)
@@ -316,11 +316,11 @@ $('steps').onchange=e=>{remember('week'+e.target.dataset.step,e.target.checked);
 $('nextCheck').onchange=e=>remember('date',e.target.value)
 $('nextMove').oninput=e=>remember('action',e.target.value)
 $('consult').onclick=()=>downloadText('Sjekkliste-'+current.org+'.txt',consultText(current))
-for(const id of ['tips','paytips'])$(id).onchange=e=>{
+for(const id of ['tips','paytips','answer'])$(id).onchange=e=>{
  const index=e.target.dataset.save
  if(index===undefined)return
  const title=knowledge[index][1]
- remember(title,e.target.checked)
+ remember(title,e.target.checked);updatePlan()
  const saved=!!myPlan()[title]
  e.target.checked=saved
  toast(saved?'Lagt til i spørsmålene til regnskapsfører':'Fjernet fra spørsmålene til regnskapsfører')
@@ -482,7 +482,7 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
 function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
@@ -699,7 +699,7 @@ function filterRows(all){
  select.replaceChildren(...['',...months].map(m=>new Option(monthName(m),m)))
  select.value=months.includes(prev)?prev:''
  const search=$('findEntry').value.toLowerCase().trim(),mode=$('filterState').value
- const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
+ const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
  $('matches').textContent=all.length&&all.length!==shown.length?(shown.length?'Viser '+shown.length+' av '+all.length:'Ingen treff. Prøv et annet søk eller filter.'):''
  return shown
 }

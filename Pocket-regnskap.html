@@ -273,6 +273,19 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
  .calTop button{padding:8px;min-height:42px}
  .calLegend{gap:5px;font-size:12px}
 }
+#adviceBoard{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:18px 0}
+#adviceBoard>*{min-width:0}
+#adviceBoard h2{margin:0 0 12px;font-size:19px}
+#adviceBoard small{display:block;line-height:1.5;margin-top:12px}
+#askPocket .row{flex-wrap:wrap;margin:12px 0}
+#askPocket .row button{background:#e8f5ef;color:#095945}
+.adviceItem{border-top:1px solid #dce4e0;padding:12px 0;overflow-wrap:anywhere}
+.adviceItem button{white-space:normal;display:block;text-align:left;color:#00614f;min-height:44px;max-width:100%;margin:4px 0}
+#answer .tip{margin-top:12px}
+@media(max-width:820px){#adviceBoard{grid-template-columns:1fr}}
+#taxScenario{margin-top:16px;padding:14px;border-radius:14px;background:#e8f6ef}
+#taxScenario label{margin:10px 0}
+#scenarioOutput{font-weight:700;color:#0d594a}
 </style>
 <div id="onboarding">
   <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
@@ -394,6 +407,21 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <details class="card ledger"><summary>Vis debet og kredit</summary><div id=lines></div><small>Kontrolleres av regnskapsfører før bokføring</small></details><div id=alerts aria-live=polite></div><div id=tips></div></aside></div></section>
 <section hidden><h1>Oppfølging og arkiv</h1><div class=between><p id=count></p><button class=mint id=exportBtn><svg aria-hidden="true"    class="lucide lucide-package-open"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 22v-9" />   <path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" />   <path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" />   <path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z" /> </svg> Se regnskapspakke</button></div><div id=searchrow hidden><label>Søk i arkivet<input id=findEntry type=search placeholder="Navn, beskrivelse eller referanse"></label><label>Vis<select id=filterState><option value="">Alle registreringer</option><option value="ready">Til kontroll</option><option value="waiting">Venter på svar</option><option value="expert">Faglig vurdering</option><option value="done">Godkjent</option><option value="review">Alle med avvik</option><option value="buy">Kjøp</option><option value="sale">Fakturagrunnlag</option></select></label><label>Periode<select id=period></select></label></div><p id=matches role=status></p><div id=list></div></section>
 <section hidden><h1>Tips og kontroll</h1><p id=context></p>
+<div id=adviceBoard>
+<div class=card><h2>Dette bør du sjekke</h2><p id=adviceCount></p>
+<div id=adviceList></div><button id=adviceMore hidden></button>
+<small>Alle perioder · Beløpene viser kjøpssummen inkl. MVA. Velg et kjøp for å åpne bilaget.</small>
+<details id=taxScenario><summary>Hva kan et glemt fradrag bety?</summary>
+<p>Regneeksempel for AS med 22 % skatt i 2026. Bruk bare en dokumentert kostnad som kan trekkes fra i år og som ikke allerede er med i resultatet.</p>
+<label>Skattemessig resultat etter tidligere underskudd, kr<input id=incomeBase inputmode=decimal></label>
+<label>Ekstra kostnad uten fradragsberettiget MVA, kr<input id=extraExpense inputmode=decimal></label>
+<p id=scenarioOutput role=status></p>
+<small>Avgrenset til årets positive resultat. Ingen beregning av fremtidig skattevirkning. Endrer ikke regnskapet. <a href="https://info.altinn.no/starte-og-drive/skatt-og-avgift/skatt/skatt-for-aksjeselskap/" target=_blank rel="noopener noreferrer">Altinn ↗</a></small></details></div>
+<form class=card id=askPocket><h2>Spør Pocket</h2>
+<label>Hva lurer du på?<input id=askTopic required maxlength=300 placeholder="Kan jeg få fradrag for hjemmekontor?"></label>
+<div class=row><button type=button data-prompt="Hvilke krav gjelder for hjemmekontor?">Hjemmekontor</button><button type=button data-prompt="Hvordan dokumenterer jeg en kundemiddag?">Kundemiddag</button><button type=button data-prompt="Hva koster bonus?">Bonus</button></div>
+<button id=askButton class=primary>Finn råd</button><small id=adviceMode>Lokalt søk i tipsbiblioteket. Sjekk vilkår og regelår med regnskapsføreren.</small>
+<div id=answer aria-live=polite></div></form></div>
 <div id=filters><label>Søk etter et tema<input type=search id=searchTips placeholder="Søk i tips, f.eks. bonus"></label><label>Vis tips<select id=topic><option>Alle</option><option>Skatt</option><option>MVA</option><option>Lønn</option><option>Bilag</option><option>Bolig</option><option>Plan</option><option>Mine spørsmål</option></select></label>
 <label>Dokument<select id=partSelect><option value="">Alle kilder</option><option value="5">Konfirmasjonsgaver og førerkort</option><option value="1">Utbytteskatten var 15 000 kr.</option><option value="3">Case 1</option><option value="4">Case 5</option><option value="2">Bør du ha regnskapsfører</option></select></label></div><p id=found role=status></p><div id=kit><details class=card><summary>Skatt og MVA</summary><div class="card summary" id=finance></div>
 <div id=priorities></div>
@@ -632,7 +660,7 @@ function menu(){
 }
 function switchFirm(c){
  if(current.org!==c.org){
- drafts.set(current.org,{sales,attachment,editing,editedDate,paymentEdited,registryInfo,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
+ clearAdvice();drafts.set(current.org,{sales,attachment,editing,editedDate,paymentEdited,registryInfo,fields:Array.from(f.querySelectorAll('input:not([type=file]),textarea,select'),a=>[a.name,a.type==='checkbox'?a.checked:a.value])})
  changeWage(c);current=c
  const d=drafts.get(c.org);drafts.delete(c.org)
  reset(d?.sales||false)
@@ -1097,11 +1125,11 @@ $('steps').onchange=e=>{remember('week'+e.target.dataset.step,e.target.checked);
 $('nextCheck').onchange=e=>remember('date',e.target.value)
 $('nextMove').oninput=e=>remember('action',e.target.value)
 $('consult').onclick=()=>downloadText('Sjekkliste-'+current.org+'.txt',consultText(current))
-for(const id of ['tips','paytips'])$(id).onchange=e=>{
+for(const id of ['tips','paytips','answer'])$(id).onchange=e=>{
  const index=e.target.dataset.save
  if(index===undefined)return
  const title=knowledge[index][1]
- remember(title,e.target.checked)
+ remember(title,e.target.checked);updatePlan()
  const saved=!!myPlan()[title]
  e.target.checked=saved
  toast(saved?'Lagt til i spørsmålene til regnskapsfører':'Fjernet fra spørsmålene til regnskapsfører')
@@ -1263,7 +1291,7 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
 function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
@@ -1480,7 +1508,7 @@ function filterRows(all){
  select.replaceChildren(...['',...months].map(m=>new Option(monthName(m),m)))
  select.value=months.includes(prev)?prev:''
  const search=$('findEntry').value.toLowerCase().trim(),mode=$('filterState').value
- const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
+ const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
  $('matches').textContent=all.length&&all.length!==shown.length?(shown.length?'Viser '+shown.length+' av '+all.length:'Ingen treff. Prøv et annet søk eller filter.'):''
  return shown
 }
@@ -2316,6 +2344,130 @@ function refreshCalendar(){
 setInterval(refreshCalendar,30000)
 window.addEventListener('focus',refreshCalendar)
 window.addEventListener('storage',e=>{if(!protectedMode&&e.key===calendarStore(current.org))renderCalendar()})
+
+// Amounts always come from the current company's records, never from the language model.
+function reviewQueue(items,c){
+ const seen=new Map(),queue=[]
+ for(const a of items){
+   if(a.org!==c.org||a.sales)continue
+   const key=JSON.stringify([a.party.toLowerCase().trim(),a.date,a.cents])
+   if(!seen.has(key))seen.set(key,[])
+   seen.get(key).push(a)
+ }
+ for(const group of seen.values()){
+   if(group.length>1)queue.push({rank:1,title:'Mulig dobbeltføring',why:'Samme leverandør, beløp og dato. Sammenlign referansene før bokføring.',items:group})
+   for(const a of group){
+     const add=(rank,title,why)=>queue.push({rank,title,why,items:[a]})
+     if(a.review&&!approved(a))add(0,'Sendt tilbake',a.review.comment)
+     else if(!a.attachment)add(2,'Kvittering mangler','Be om kopi og legg den ved kjøpet. Ta med betalingsbevis ved utlegg.')
+     else if(approved(a)&&!entryBlock(a,c))continue
+     else if(a.reader?.block)add(3,'Sjekk originalen','Kontroller alle sider, valuta og MVA-satser. Be regnskapsfører vurdere fordelingen.')
+     else if(/kundemiddag|restaurant|servering|representasjon/i.test(a.note))add(4,'Dokumenter måltidet','Er deltakere, firma og formål oppgitt? Be regnskapsfører vurdere skatt og MVA hver for seg.')
+     else if(a.pay==='Privat utlegg')add(5,'Privat utlegg','Sjekk hvem som betalte og om beløpet allerede er refundert.')
+     else if(entryBlock(a,c,false))add(6,'Avklar konteringen',entryBlock(a,c,false))
+     else if(a.question&&!approved(a))add(7,'Spørsmål venter på svar',a.question)
+   }
+ }
+ return queue.sort((a,b)=>a.rank-b.rank||b.items[0].cents-a.items[0].cents)
+}
+function renderAdvice(){
+ showScenario()
+ const issues=reviewQueue(mine(),current)
+ const list=$('adviceList')
+ list.replaceChildren()
+ $('adviceCount').textContent=issues.length?issues.length+' kontrollpunkt'+(issues.length===1?'':'er'):'Ingen treff i lagrede kjøp'
+ $('adviceMore').hidden=issues.length<=3
+ $('adviceMore').textContent='Vis alle ('+issues.length+')'
+ function show(n){
+  list.replaceChildren()
+  for(const issue of issues.slice(0,n)){
+   const box=document.createElement('div')
+   box.className='adviceItem'
+   box.innerHTML='<b>'+esc(issue.title)+'</b><p>'+esc(issue.why)+'</p>'
+   for(const a of issue.items){
+     const button=document.createElement('button')
+     button.textContent=a.party+' · '+dayLabel(a.date,{day:'numeric',month:'short',year:'numeric'})+' · '+money(a.cents)+(a.reference?' · '+a.reference:'')+' ›'
+     button.onclick=()=>{clearSearch();$('findEntry').value=a.id;page(1)}
+     box.append(button)
+   }
+   list.append(box)
+  }
+ }
+ show(3)
+ $('adviceMore').onclick=()=>{show(issues.length);$('adviceMore').hidden=true}
+}
+function tipMatches(question,firm){
+ const terms=[...new Set(question.toLowerCase().match(/[a-zæøå]{3,}/g)||[])]
+  .filter(w=>!['kan','jeg','det','med','som','skal','har','hva','for','hvordan','ved','får','mitt','til','min','må','når','fra','vil','deg','den','der','noe','bedriften','firmaet','selskaper','gjelder','meg','eller','ikke','måtte','hvilke','hvor','mitt','gir','dette','eget','koster','kostet','betale','kjøpe','kjøpt','kjøpte'].includes(w))
+ const matches=matchBook(question,firm)
+ return knowledge.filter(t=>!['AS','ENK'].includes(t[6])||t[6]===firm.legal||firm.org==='demo')
+  .map(t=>{
+   const words=(t[1]+' '+t[5]).toLowerCase().split(/[^a-zæøå]+/)
+   const score=terms.reduce((s,w)=>s+(words.includes(w)?5:words.some(x=>x.length>=5&&w.length>=5&&(w.startsWith(x)||x.startsWith(w)))?3:t[2].toLowerCase().includes(w)?1:0),matches.includes(t)?6:0)
+   return {t,score}
+  }).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score).map(x=>x.t)
+}
+if(protectedMode&&document.documentElement.dataset.advisor==='yes'){
+ $('adviceMode').textContent='Spørsmålet og temalisten behandles av Ollama på denne maskinen. Unngå personopplysninger. Kontroller kildene.'
+}
+let adviceRequest=0
+function clearAdvice(){
+ adviceRequest++
+ $('taxScenario').removeAttribute('data-org')
+ $('askTopic').value=''
+ $('answer').replaceChildren()
+ $('askButton').disabled=false
+}
+$('askPocket').onsubmit=async e=>{
+ e.preventDefault()
+ const question=$('askTopic').value.trim()
+ if(!question)return
+ const org=current.org,id=++adviceRequest
+ let matches=tipMatches(question,current),label='Lokale treff'
+ const output=$('answer')
+ if(protectedMode&&document.documentElement.dataset.advisor==='yes'){
+   output.textContent='Lokal språkmodell vurderer temaet …'
+   $('askButton').disabled=true
+   const candidates=knowledge.filter(t=>!['AS','ENK'].includes(t[6])||t[6]===current.legal)
+   try{
+     const result=await api({op:'advisor',org,revision:books[org].revision,question,topics:candidates.map(t=>t[1]+' · '+t[5])})
+     if(org!==current.org||id!==adviceRequest)return
+     const selected=result.indices.map(i=>candidates[i]).filter(Boolean)
+     if(selected.length){matches=selected;label='Valgt av lokal språkmodell'}
+   }catch{label='Språkmodellen svarte ikke. Lokale treff'}
+   finally{if(id===adviceRequest)$('askButton').disabled=false}
+ }
+ if(org!==current.org||id!==adviceRequest)return
+ output.innerHTML='<p>'+label+' · '+esc(current.firm)+'</p>'+(matches.length?
+   matches.slice(0,3).map(t=>bookCard(t)).join(''):
+   '<p>Jeg fant ingen sikre treff. Prøv et konkret tema, eller legg spørsmålet på bilaget til regnskapsføreren.</p>')
+}
+for(const b of $('askPocket').querySelectorAll('[data-prompt]'))b.onclick=()=>{
+ $('askTopic').value=b.dataset.prompt
+ $('askPocket').requestSubmit()
+}
+function taxScenario(profit,expense){
+ return Math.round(Math.max(profit,0)*22/100)-Math.round(Math.max(profit-expense,0)*22/100)
+}
+function showScenario(){
+ const demo=current.org==='demo'
+ const calcBox=$('taxScenario')
+ calcBox.hidden=!demo&&(current.legal!=='AS'||current.year!=='2026')
+ if(calcBox.dataset.org!==current.org){
+   calcBox.dataset.org=current.org
+   calcBox.open=false
+   const profit=cash(current.profit),loss=cash(current.loss)
+   $('incomeBase').value=demo?'100000':profit!==null&&loss!==null?String((profit-loss)/100).replace('.',','):''
+   $('extraExpense').value=demo?'1000':''
+ }
+ const update=()=>{
+   const profit=cash($('incomeBase').value),expense=cash($('extraExpense').value)
+   $('scenarioOutput').textContent=profit===null||expense===null||expense<=0?'Oppgi resultat og en positiv kostnad.':
+     'Mulig reduksjon i ordinær AS-skatt i 2026 · '+money(taxScenario(profit,expense))
+ }
+ $('incomeBase').oninput=$('extraExpense').oninput=update
+ update()
+}
 
 reset(false)
 beginProfile()

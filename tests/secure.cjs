@@ -12,7 +12,7 @@ for await(const buf of proc.stdout){
  stdout+=buf
  if(stdout.includes('Engangskode'))break
 }
-const code=stdout.trim().split(' ').pop(),url=stdout.match(/http:\/\/127.0.0.1:\d+/)[0]
+const code=stdout.trim().split(' ').pop(),url=stdout.match(/http:\/\/localhost:\d+/)[0]
 const b=await(wk?webkit.launch({executablePath:process.env.WEBKIT_PATH}):chromium.launch({executablePath:process.env.CHROMIUM_PATH}))
 let errors=[]
 try{

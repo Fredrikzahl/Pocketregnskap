@@ -8,11 +8,17 @@
     <h1 id="profileTitle">Opprett lokal profil</h1>
     <p id="introTerms">Profilen gjelder alle selskapene dine i denne nettleseren. Bruk bare testdata.</p>
     <label id="aliasLabel">Profilnavn (valgfritt)<input id="alias" placeholder="Min profil" maxlength="50" autocomplete="off"></label>
+    <button type=button class=primary hidden id=keyLogin>@[fingerprint] Logg inn med passnøkkel</button>
     <div id=credentials hidden>
       <label>Brukernavn<input id=username autocomplete=username autocapitalize=none maxlength=40></label>
       <label>Passord<input type=password id=password autocomplete=current-password minlength=12 maxlength=200 placeholder="Minst 12 tegn"></label>
+      <div id=recoveryRow hidden>
+        <label>Reservekode<input id=recovery autocomplete=off autocapitalize=characters maxlength=40></label>
+        <p>Når ny nøkkel er registrert, deaktiveres den gamle og alle tidligere reservekoder. Andre økter avsluttes.</p>
+      </div>
       <label>Engangskode ved første innlogging<input id=invite autocomplete=off placeholder="Fra eier eller terminal"></label>
     </div>
+    <button type=button hidden id=lostKey>Mistet passnøkkel</button>
     <details class=privacyBox><summary>Personvern og lagring</summary><div id=privacyText>
     <p>Bruk fiktive data under utprøving. Selskapet må avklare behandlingsansvar, kontaktpunkt, rettslig grunnlag og oppbevaring før reell bruk. Kontakt selskapets ansvarlige om innsyn, retting eller sletting. Du kan klage til Datatilsynet.</p>
     <p>Profil og godkjenning brukes til tilgang og kontroll. Kvitteringer, motparter og ansattnumre brukes til regnskapsutkast. Bilag leses på enheten. Valgte oppslag sender org.nr. til Brreg, valutakode og dato til Norges Bank eller tjeneste-ID til Altinn.</p><p id=storageInfo>Demoen lagrer data i delt nettleserlagring til du sletter dem. Alle med samme nettleserprofil kan se dataene.</p>
@@ -40,6 +46,14 @@
   <button id="retryProfile" hidden>Last inn på nytt</button>
 </div>
 
+<dialog id=reserveDialog aria-labelledby=reserveTitle>
+<h2 id=reserveTitle>Ta vare på reservekodene</h2>
+<p>Disse kodene vises bare nå. Lagre dem på et sikkert sted adskilt fra enheten og passordet ditt.</p>
+<div id=reserveList></div>
+<p>Hvis du mister passnøkkelen, trenger du brukernavn, passord og én kode. Etter gjenoppretting får du helt nye koder.</p>
+<label class=row><input type=checkbox id=kept>Jeg har lagret kodene trygt.</label>
+<button class=primary disabled id=doneCodes>Ferdig</button>
+</dialog>
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Arkiv</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button><button>@[files]Maler</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>

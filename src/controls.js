@@ -49,6 +49,10 @@ async function api(data){
    if(identity&&r.error==='Logg inn på nytt.')logout()
    throw Error(r.error||'Handlingen mislyktes.')
  }
+ if(r.challenge){
+   if(data.passkeyProof)throw Error('Start bekreftelsen på nytt.')
+   return api({...data,passkeyProof:await useKey(r.challenge)})
+ }
  return r
 }
 function change(org,request){
@@ -75,10 +79,11 @@ function logout(){
 }
 function loginScreen(){
  const setup=document.documentElement.dataset.server==='setup'
+ showKeyLogin(setup)
  $('profileTitle').textContent=setup?'Opprett eierkonto':'Logg inn i Pocket'
- $('introTerms').textContent=setup?'Velg brukernavn og passord. Engangskoden står i terminalen der du startet Pocket.':'Ved første innlogging bruker du koden fra eieren og velger eget passord. Bruk testdata.'
+ $('introTerms').textContent=setup?'Velg brukernavn og passord. Engangskoden står i terminalen der du startet Pocket.':'Bruk passnøkkelen din hvis du har aktivert den. Nye brukere får en engangskode fra eieren.'
  $('agreement').querySelector(':scope > small:last-child').textContent='Brukernavn, tidspunkt og vilkårsversjon lagres ved første godkjenning. Bruk én konto per person.'
- $('storageInfo').textContent='Den lokale serveren lagrer brukernavn, aksept, tilgangslogg og selskapsdata i krypterte filer, med nøkkel på samme maskin. Eier har full tilgang. Andre får tilgang etter rolle. Økten låses etter 15 minutter. Arkiv, logg og nedlastede kopier beholdes til de slettes. Daglige kopier roteres ved nye endringer.'
+ $('storageInfo').textContent='Den lokale serveren lagrer brukernavn, aksept, tilgangslogg og selskapsdata i krypterte filer, med nøkkel på samme maskin. Eier har full tilgang. Andre får tilgang etter rolle. Ved aktivering av passnøkkel lagres offentlig nøkkel, identifikator, teller og kontrollverdier for reservekodene. Biometriske opplysninger blir på enheten. Økten låses etter 15 minutter. Arkiv, logg og nedlastede kopier beholdes til de slettes. Daglige kopier roteres ved nye endringer.'
  $('credentials').hidden=false;$('aliasLabel').hidden=true
  $('username').required=$('password').required=true
  $('invite').required=setup
@@ -88,10 +93,10 @@ function loginScreen(){
    if(!$('acceptTerms').checked)return
    $('makeProfile').disabled=true
    try{
-     identity=await api({op:'login',user:$('username').value,password:$('password').value,code:$('invite').value,accepted:true,version:termsVersion})
-     $('agreement').reset()
-     openBooks({name:identity.user,accepted:true,acceptedAt:identity.acceptedAt,terms:termsBody,declaration:statement,version:termsVersion})
-   }catch(err){$('loginError').textContent=err.message;$('loginError').hidden=false;$('makeProfile').disabled=false}
+     if(!$('recoveryRow').hidden)return await replaceKey()
+     enterAccount(await api({op:'login',user:$('username').value,password:$('password').value,code:$('invite').value,accepted:true,version:termsVersion}))
+   }catch(err){loginMessage(err.message)}
+   finally{$('makeProfile').disabled=!$('acceptTerms').checked}
  }
  showAgreement()
 }
@@ -213,6 +218,7 @@ function settings(){
    return
  }
  el.innerHTML='<div class=card><h2>'+esc(b?current.firm:'Tilgang')+'</h2><p>'+esc(b?roleNames[b.role]+' · '+org:isOwner()?'Registrer et selskap eller gjenopprett en sikkerhetskopi.':'Eieren må gi deg tilgang til et selskap.')+'</p>'+privacy+'</div>'
+ keySettings(el)
  if(b){
    const queue=[['entries','Bilag',mine(),1],['wages','Lønn',ownPay(),4],['forms','Maler',b.forms,5]]
    const links=document.createElement('div');links.className='row'

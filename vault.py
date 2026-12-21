@@ -8,6 +8,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from passkeys import Passkeys, code_hash, new_codes, sensitive
 
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
@@ -34,6 +35,11 @@ def derive(password, salt):
     require(isinstance(password, str) and 12 <= len(password.strip()) <= 200,
             'Velg et passord på 12–200 tegn.')
     return base64.urlsafe_b64encode(Scrypt(salt=salt, length=32, n=2**16, r=8, p=1).derive(password.encode()))
+
+
+def password_ok(account,request):
+    hashed = derive(request['password'],bytes.fromhex(account['salt'])).decode()
+    return secrets.compare_digest(account['password'],hashed)
 
 
 def org_valid(s):
@@ -136,7 +142,8 @@ def atomic(path, content):
 
 
 class Vault:
-    def __init__(self, directory):
+    def __init__(self, directory, port=8151):
+        self.keys = Passkeys(port)
         root = Path(directory)
         root.mkdir(mode=0o700,parents=True,exist_ok=True)
         self.path = root / 'pocket.bin'
@@ -171,23 +178,53 @@ class Vault:
         op = d['op']
         t = time.monotonic()
         self.sessions = {k:v for k,v in self.sessions.items() if v[1] > t}
-        if op == 'login':
+        if op=='passkeyOptions':
+            return self.keys.begin_login()
+        if op=='passkeyFinish':
+            name, codes = self.keys.enroll(users, token if token in self.sessions else '', d['proof'])
+            self.sessions = {k:v for k,v in self.sessions.items() if v[0]!=name or k==token}
+            for b in books.values():
+                if users[name]['owner'] or name in b['members']:
+                    event(b,name,'Registrerte ny passnøkkel')
+            self.save(state)
+            return dict(codes=codes)
+        if op in ('login','passkeyLogin','recover','passkeyStart'):
             self.failures = [f for f in self.failures if f>t-60]
             require(len(self.failures)<8,'For mange forsøk. Vent ett minutt.')
             self.failures.append(t)
-            name = d['user'].strip().lower()
-            require(re.fullmatch('[a-z0-9._-]{2,40}',name),'Bruk 2–40 tegn i brukernavnet (a–z, tall, punktum, bindestrek eller understrek).')
-            account = users.get(name)
             error = 'Sjekk brukernavn, passord og eventuell engangskode.'
-            if not users or (account and 'invite' in account):
-                code = self.setup if not users else account['invite']
-                require(code and secrets.compare_digest(d.get('code','').strip(),code)
-                        and (not users or account['until']>time.time()),error)
-                salt = secrets.token_bytes(16)
-                account = dict(owner=not users,salt=salt.hex(),password=derive(d['password'],salt).decode())
+            if op=='passkeyLogin':
+                name=self.keys.login(users,d['proof'])
+                account=users[name]
+            elif op=='passkeyStart':
+                require(token in self.sessions,'Logg inn på nytt.')
+                name=self.sessions[token][0]
+                account=users[name]
+                require(not account.get('passkey') and password_ok(account,d),error)
+                self.failures.pop()
+                return self.keys.begin_enrollment(name,token,account)
             else:
-                require(account and secrets.compare_digest(account['password'],derive(d['password'],bytes.fromhex(account['salt'])).decode()),error)
-            require(d.get('accepted') is True and d.get('version')=='1.0','Godta gjeldende vilkår først.')
+                name = d['user'].strip().lower()
+                require(re.fullmatch('[a-z0-9._-]{2,40}',name),'Bruk 2–40 tegn i brukernavnet (a–z, tall, punktum, bindestrek eller understrek).')
+                account = users.get(name)
+                if op=='recover':
+                    recovery=code_hash(d['recovery'])
+                    require(account and account.get('passkey') and password_ok(account,d) and
+                            recovery in account.get('reserves',[]),'Sjekk brukernavn, passord og reservekode.')
+                    self.failures.pop()
+                    return self.keys.begin_enrollment(name,'',account,recovery)
+                if not users or (account and 'invite' in account):
+                    code = self.setup if not users else account['invite']
+                    require(code and secrets.compare_digest(d.get('code','').strip(),code)
+                            and (not users or account['until']>time.time()),error)
+                    salt = secrets.token_bytes(16)
+                    account = dict(owner=not users,salt=salt.hex(),password=derive(d['password'],salt).decode())
+                else:
+                    require(account and password_ok(account,d),error)
+                    require(not account.get('passkey'),'Bruk passnøkkel eller velg «Mistet passnøkkel».')
+            prior = op=='passkeyLogin' and account.get('acceptedAt') and account.get('version')=='1.0'
+            require((prior or d.get('accepted') is True) and d.get('version')=='1.0','Godta gjeldende vilkår først.')
+            op='login'
             if 'acceptedAt' not in account:
                 account.update(acceptedAt=now(),version=d['version'])
             users[name]=account
@@ -212,9 +249,17 @@ class Vault:
             self.sessions.pop(token,None)
             return {}
         if op=='login':
-            return dict(token=token, user=user, owner=owner, acceptedAt=acc['acceptedAt'],
+            return dict(token=token, user=user, owner=owner, hasKey=bool(acc.get('passkey')), acceptedAt=acc['acceptedAt'],
                         books=[read_book(b,'eier' if owner else b['members'][user]) for b in books.values()
                                if owner or user in b['members']])
+        if op=='codes':
+            require(acc.get('passkey'))
+            challenge=self.keys.authorize(d,token,acc)
+            if challenge:
+                return challenge
+            codes=new_codes(acc)
+            self.save(state)
+            return dict(codes=codes)
         org=d['org']
         require(org_valid(org),'Ugyldig organisasjonsnummer.')
         book=books.get(org)
@@ -224,6 +269,10 @@ class Vault:
         role='eier' if owner else book['members'].get(user)
         require(role)
         require(book['revision']==d.get('revision'),'Andre har gjort endringer. Logg inn på nytt for å hente siste versjon.')
+        if acc.get('passkey') and sensitive(d,book):
+            challenge=self.keys.authorize(d,token,acc)
+            if challenge:
+                return challenge
         result={}
         if op=='verify':
             return {}

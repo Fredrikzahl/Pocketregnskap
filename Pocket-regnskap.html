@@ -202,6 +202,19 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
  #templates{grid-template-columns:1fr}#security input[type=file]{max-width:100%}
  #sessionBar{margin:4px 0}
 }
+#agreement #keyLogin{margin:12px 0 4px;width:100%;background:#005c50;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+#agreement #keyLogin[hidden]{display:none}
+#agreement #lostKey{background:none;border:none;color:var(--g);padding:10px 0;margin-top:2px;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#agreement #keyLogin{display:flex;justify-content:center;align-items:center;padding:12px 10px;min-height:51px}
+#agreement #keyLogin:not([hidden])+#credentials:before{content:"eller bruk passord";display:block;color:#62746f;font-size:12px;text-align:center;margin:17px 0 0}
+#agreement #keyLogin svg{position:static;flex:none}
+#agreement #keyLogin:disabled{opacity:.7}
+#reserveDialog{max-width:min(94vw,535px);overflow-wrap:anywhere}
+#reserveDialog p,#recoveryRow p,#enrollError{line-height:1.6;margin:10px 0}
+#reserveList{display:grid;gap:8px;padding:16px;background:#eef8f3;color:#11493e;border-radius:14px;text-align:center;font-size:clamp(12px,3.4vw,16px);user-select:all}
+#kept{width:20px;height:20px;margin-right:6px}
+.keySettings h3{display:flex;align-items:center;gap:9px}
+#keyLogin svg,.keySettings svg{width:24px;height:24px}
 </style>
 <div id="onboarding">
   <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
@@ -211,11 +224,17 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
     <h1 id="profileTitle">Opprett lokal profil</h1>
     <p id="introTerms">Profilen gjelder alle selskapene dine i denne nettleseren. Bruk bare testdata.</p>
     <label id="aliasLabel">Profilnavn (valgfritt)<input id="alias" placeholder="Min profil" maxlength="50" autocomplete="off"></label>
+    <button type=button class=primary hidden id=keyLogin><svg aria-hidden="true"    class="lucide lucide-fingerprint"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />   <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />   <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />   <path d="M2 12a10 10 0 0 1 18-6" />   <path d="M2 16h.01" />   <path d="M21.8 16c.2-2 .131-5.354 0-6" />   <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />   <path d="M8.65 22c.21-.66.45-1.32.57-2" />   <path d="M9 6.8a6 6 0 0 1 9 5.2v2" /> </svg>  Logg inn med passnøkkel</button>
     <div id=credentials hidden>
       <label>Brukernavn<input id=username autocomplete=username autocapitalize=none maxlength=40></label>
       <label>Passord<input type=password id=password autocomplete=current-password minlength=12 maxlength=200 placeholder="Minst 12 tegn"></label>
+      <div id=recoveryRow hidden>
+        <label>Reservekode<input id=recovery autocomplete=off autocapitalize=characters maxlength=40></label>
+        <p>Når ny nøkkel er registrert, deaktiveres den gamle og alle tidligere reservekoder. Andre økter avsluttes.</p>
+      </div>
       <label>Engangskode ved første innlogging<input id=invite autocomplete=off placeholder="Fra eier eller terminal"></label>
     </div>
+    <button type=button hidden id=lostKey>Mistet passnøkkel</button>
     <details class=privacyBox><summary>Personvern og lagring</summary><div id=privacyText>
     <p>Bruk fiktive data under utprøving. Selskapet må avklare behandlingsansvar, kontaktpunkt, rettslig grunnlag og oppbevaring før reell bruk. Kontakt selskapets ansvarlige om innsyn, retting eller sletting. Du kan klage til Datatilsynet.</p>
     <p>Profil og godkjenning brukes til tilgang og kontroll. Kvitteringer, motparter og ansattnumre brukes til regnskapsutkast. Bilag leses på enheten. Valgte oppslag sender org.nr. til Brreg, valutakode og dato til Norges Bank eller tjeneste-ID til Altinn.</p><p id=storageInfo>Demoen lagrer data i delt nettleserlagring til du sletter dem. Alle med samme nettleserprofil kan se dataene.</p>
@@ -243,6 +262,14 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
   <button id="retryProfile" hidden>Last inn på nytt</button>
 </div>
 
+<dialog id=reserveDialog aria-labelledby=reserveTitle>
+<h2 id=reserveTitle>Ta vare på reservekodene</h2>
+<p>Disse kodene vises bare nå. Lagre dem på et sikkert sted adskilt fra enheten og passordet ditt.</p>
+<div id=reserveList></div>
+<p>Hvis du mister passnøkkelen, trenger du brukernavn, passord og én kode. Etter gjenoppretting får du helt nye koder.</p>
+<label class=row><input type=checkbox id=kept>Jeg har lagret kodene trygt.</label>
+<button class=primary disabled id=doneCodes>Ferdig</button>
+</dialog>
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active><svg aria-hidden="true"    class="lucide lucide-circle-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <circle cx="12" cy="12" r="10" />   <path d="M8 12h8" />   <path d="M12 8v8" /> </svg> Registrer</button><button><svg aria-hidden="true"    class="lucide lucide-archive"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="20" height="5" x="2" y="3" rx="1" />   <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />   <path d="M10 12h4" /> </svg> Arkiv</button><button><svg aria-hidden="true"    class="lucide lucide-book-open"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 5v16" />   <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> Tips</button><button><svg aria-hidden="true"    class="lucide lucide-building-2"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M10 12h4" />   <path d="M10 8h4" />   <path d="M14 21v-3a2 2 0 0 0-4 0v3" />   <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />   <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /> </svg> Firma</button><button><svg aria-hidden="true"    class="lucide lucide-wallet"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />   <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg> Lønn</button><button><svg aria-hidden="true"    class="lucide lucide-files"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />   <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />   <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /> </svg> Maler</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk"><svg aria-hidden="true"    class="lucide lucide-x"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M18 6 6 18" />   <path d="m6 6 12 12" /> </svg> </button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
@@ -1401,6 +1428,117 @@ window.addEventListener('focus',async()=>{
 })
 window.addEventListener('beforeunload',e=>{if(leaving)return;if(dirty(snapshot())||[...parked.values()].some(dirty)||wageDirty()||[...drafts.values()].some(d=>d.attachment||d.fields.some(([k,a])=>['party','amount','note','reference','customer','delivery','place','due','rate'].includes(k)&&a))||[...payDrafts.values()].some(d=>d[1].emp)){e.preventDefault();e.returnValue=true}})
 profile.addEventListener('invalid',e=>{let box=e.target.closest('details');if(box)box.open=true},true)
+// WebAuthn sends a public key or a signed response. Biometrics stay on the device.
+function asBytes(value){
+ const raw=value.replace(/-/g,'+').replace(/_/g,'/')
+ return Uint8Array.from(atob(raw),s=>s.charCodeAt(0))
+}
+function asText(value){
+ if(!value)return null
+ let text=''
+ for(const byte of new Uint8Array(value))text+=String.fromCharCode(byte)
+ return btoa(text).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+}
+function supportsKeys(){
+ return window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&location.hostname==='localhost'
+}
+async function useKey({ticket,options},create=false){
+ if(!supportsKeys())throw Error('Åpne Pocket i en oppdatert nettleser på localhost.')
+ options.challenge=asBytes(options.challenge)
+ if(create)options.user.id=asBytes(options.user.id)
+ for(const item of [...(options.allowCredentials||[]),...(options.excludeCredentials||[])])item.id=asBytes(item.id)
+ try{
+   const credential=await navigator.credentials[create?'create':'get']({publicKey:options})
+   const response=credential.response
+   const data={clientDataJSON:asText(response.clientDataJSON)}
+   if(create)data.attestationObject=asText(response.attestationObject)
+   else Object.assign(data,{authenticatorData:asText(response.authenticatorData),signature:asText(response.signature),userHandle:asText(response.userHandle)})
+   return {ticket,credential:{id:credential.id,type:credential.type,rawId:asText(credential.rawId),response:data}}
+ }catch{
+   throw Error('Passnøkkelen ble ikke bekreftet. Prøv igjen med enheten din.')
+ }
+}
+function presentCodes(codes,after){
+ const dialog=$('reserveDialog')
+ const body=$('reserveList')
+ body.replaceChildren(...codes.map(s=>{const el=document.createElement('code');el.textContent=s;return el}))
+ $('kept').checked=false
+ $('doneCodes').disabled=true
+ $('kept').onchange=()=>$('doneCodes').disabled=!$('kept').checked
+ $('doneCodes').onclick=()=>{body.replaceChildren();dialog.close()}
+ dialog.oncancel=e=>e.preventDefault()
+ dialog.onclose=()=>{body.replaceChildren();after()}
+ dialog.showModal()
+}
+function keySettings(container){
+ const active=identity.hasKey
+ const area=document.createElement('div')
+ area.className='card keySettings'
+ area.innerHTML='<h3><svg aria-hidden="true"    class="lucide lucide-fingerprint"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />   <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />   <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />   <path d="M2 12a10 10 0 0 1 18-6" />   <path d="M2 16h.01" />   <path d="M21.8 16c.2-2 .131-5.354 0-6" />   <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />   <path d="M8.65 22c.21-.66.45-1.32.57-2" />   <path d="M9 6.8a6 6 0 0 1 9 5.2v2" /> </svg>  Passnøkkel'+(active?' aktiv':'')+'</h3><p>'+
+   (active?'Du bruker passnøkkel for innlogging, godkjenninger, bankkonto, tilganger og sikkerhetskopier. Nye reservekoder erstatter alle gamle koder.':
+    'Logg inn med Touch ID, Face ID eller skjermlåsen på enheten. Gjelder din konto i alle selskaper. Du trenger passordet og en reservekode hvis du mister nøkkelen.')+'</p>'+
+   (supportsKeys()?'<form autocomplete=off id=enrollForm>'+(active?'':'<label>Bekreft med passordet ditt<input id=keyPassword type=password minlength=12 maxlength=200 required autocomplete=current-password></label>')+
+    '<button id=enableKey class=mint>'+(active?'Lag nye reservekoder':'Aktiver passnøkkel')+'</button><p role=status id=enrollError></p></form>':'<p>Bruk en oppdatert nettleser med støtte for passnøkler på localhost.</p>')
+ container.append(area)
+ if(!$('enrollForm'))return
+ $('enrollForm').onsubmit=async e=>{
+   e.preventDefault()
+   const button=$('enableKey'),status=$('enrollError')
+   button.disabled=true;status.textContent=''
+   try{
+     let result
+     if(active)result=await api({op:'codes'})
+     else{
+       const password=$('keyPassword').value
+       $('keyPassword').value=''
+       const start=await api({op:'passkeyStart',password})
+       result=await api({op:'passkeyFinish',proof:await useKey(start,true)})
+       identity.hasKey=true
+     }
+     presentCodes(result.codes,settings)
+   }catch(err){status.textContent=err.message}
+   finally{button.disabled=false}
+ }
+}
+function showKeyLogin(setup){
+ if(setup)return
+ $('keyLogin').hidden=$('lostKey').hidden=!supportsKeys()
+ $('lostKey').onclick=()=>{
+   const active=$('recoveryRow').hidden
+   $('recoveryRow').hidden=!active;$('recovery').required=active
+   $('lostKey').textContent=active?'Tilbake til innlogging':'Mistet passnøkkel'
+   $('makeProfile').textContent=active?'Registrer ny passnøkkel':'Godta og logg inn'
+   $('keyLogin').hidden=$('invite').parentElement.hidden=active
+   $('loginError').hidden=true
+   $('recovery').value=''
+ }
+ $('keyLogin').onclick=async ()=>{
+   $('keyLogin').disabled=true
+   $('loginError').hidden=true
+   try{
+     const proof=await useKey(await api({op:'passkeyOptions'}))
+     enterAccount(await api({op:'passkeyLogin',proof,version:termsVersion}))
+   }catch(e){loginMessage(e.message)}
+   finally{$('keyLogin').disabled=false}
+ }
+}
+async function replaceKey(){
+ const start=await api({op:'recover',user:$('username').value,password:$('password').value,recovery:$('recovery').value})
+ const r=await api({op:'passkeyFinish',proof:await useKey(start,true)})
+ $('agreement').reset()
+ presentCodes(r.codes,()=>location.reload())
+}
+function loginMessage(message){
+ $('loginError').textContent=message
+ $('loginError').hidden=false
+ $('loginError').scrollIntoView({block:'center'})
+}
+function enterAccount(account){
+ identity=account
+ $('agreement').reset()
+ openBooks({name:account.user,accepted:true,acceptedAt:account.acceptedAt,terms:termsBody,declaration:statement,version:termsVersion})
+}
+
 // Static files stay in demo mode. Server mode never opens the browser's demo database.
 const protectedMode=!!document.documentElement.dataset.server
 const roleNames={eier:'Eier',registrer:'Registrerer',regnskap:'Regnskapsfører',lonn:'Lønnsansvarlig'}
@@ -1452,6 +1590,10 @@ async function api(data){
    if(identity&&r.error==='Logg inn på nytt.')logout()
    throw Error(r.error||'Handlingen mislyktes.')
  }
+ if(r.challenge){
+   if(data.passkeyProof)throw Error('Start bekreftelsen på nytt.')
+   return api({...data,passkeyProof:await useKey(r.challenge)})
+ }
  return r
 }
 function change(org,request){
@@ -1478,10 +1620,11 @@ function logout(){
 }
 function loginScreen(){
  const setup=document.documentElement.dataset.server==='setup'
+ showKeyLogin(setup)
  $('profileTitle').textContent=setup?'Opprett eierkonto':'Logg inn i Pocket'
- $('introTerms').textContent=setup?'Velg brukernavn og passord. Engangskoden står i terminalen der du startet Pocket.':'Ved første innlogging bruker du koden fra eieren og velger eget passord. Bruk testdata.'
+ $('introTerms').textContent=setup?'Velg brukernavn og passord. Engangskoden står i terminalen der du startet Pocket.':'Bruk passnøkkelen din hvis du har aktivert den. Nye brukere får en engangskode fra eieren.'
  $('agreement').querySelector(':scope > small:last-child').textContent='Brukernavn, tidspunkt og vilkårsversjon lagres ved første godkjenning. Bruk én konto per person.'
- $('storageInfo').textContent='Den lokale serveren lagrer brukernavn, aksept, tilgangslogg og selskapsdata i krypterte filer, med nøkkel på samme maskin. Eier har full tilgang. Andre får tilgang etter rolle. Økten låses etter 15 minutter. Arkiv, logg og nedlastede kopier beholdes til de slettes. Daglige kopier roteres ved nye endringer.'
+ $('storageInfo').textContent='Den lokale serveren lagrer brukernavn, aksept, tilgangslogg og selskapsdata i krypterte filer, med nøkkel på samme maskin. Eier har full tilgang. Andre får tilgang etter rolle. Ved aktivering av passnøkkel lagres offentlig nøkkel, identifikator, teller og kontrollverdier for reservekodene. Biometriske opplysninger blir på enheten. Økten låses etter 15 minutter. Arkiv, logg og nedlastede kopier beholdes til de slettes. Daglige kopier roteres ved nye endringer.'
  $('credentials').hidden=false;$('aliasLabel').hidden=true
  $('username').required=$('password').required=true
  $('invite').required=setup
@@ -1491,10 +1634,10 @@ function loginScreen(){
    if(!$('acceptTerms').checked)return
    $('makeProfile').disabled=true
    try{
-     identity=await api({op:'login',user:$('username').value,password:$('password').value,code:$('invite').value,accepted:true,version:termsVersion})
-     $('agreement').reset()
-     openBooks({name:identity.user,accepted:true,acceptedAt:identity.acceptedAt,terms:termsBody,declaration:statement,version:termsVersion})
-   }catch(err){$('loginError').textContent=err.message;$('loginError').hidden=false;$('makeProfile').disabled=false}
+     if(!$('recoveryRow').hidden)return await replaceKey()
+     enterAccount(await api({op:'login',user:$('username').value,password:$('password').value,code:$('invite').value,accepted:true,version:termsVersion}))
+   }catch(err){loginMessage(err.message)}
+   finally{$('makeProfile').disabled=!$('acceptTerms').checked}
  }
  showAgreement()
 }
@@ -1616,6 +1759,7 @@ function settings(){
    return
  }
  el.innerHTML='<div class=card><h2>'+esc(b?current.firm:'Tilgang')+'</h2><p>'+esc(b?roleNames[b.role]+' · '+org:isOwner()?'Registrer et selskap eller gjenopprett en sikkerhetskopi.':'Eieren må gi deg tilgang til et selskap.')+'</p>'+privacy+'</div>'
+ keySettings(el)
  if(b){
    const queue=[['entries','Bilag',mine(),1],['wages','Lønn',ownPay(),4],['forms','Maler',b.forms,5]]
    const links=document.createElement('div');links.className='row'

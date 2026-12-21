@@ -15,6 +15,7 @@
     "start": "python3 server.py",
     "test": "node tests/run.cjs",
     "test:webkit": "node tests/run.cjs wk",
-    "test:secure": "node tests/secure.cjs"
+    "test:secure": "node tests/secure.cjs",
+    "test:passkeys": "node tests/passkeys.cjs"
   }
 }

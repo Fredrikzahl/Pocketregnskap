@@ -1,5 +1,6 @@
-"""Kjør med Python 3, åpne http://127.0.0.1:8151/"""
+"""Kjør med Python 3, åpne http://localhost:8151/"""
 import os
+from passkeys import KeyErrorResponse
 from vault import Vault, Refused
 os.umask(0o077)
 port=int(os.environ.get("POCKET_PORT",8151))
@@ -8,7 +9,7 @@ class Handler(h.BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_POST(self):
   host=self.headers.get('Host')
-  if (host not in [f'127.0.0.1:{port}',f'localhost:{port}'] or
+  if (host != f'localhost:{port}' or
       self.headers.get('Origin')!='http://'+host or
       self.path!='/api' or self.headers.get_content_type()!='application/json'):
    return self.send_error(403)
@@ -18,7 +19,7 @@ class Handler(h.BaseHTTPRequestHandler):
    request=json.loads(self.rfile.read(n))
    result=vault.call(request,self.headers.get('X-Pocket',''))
    status=200
-  except Refused as e:
+  except (Refused, KeyErrorResponse) as e:
    result={'error':str(e)}
    status=403
   except (TypeError,ValueError,KeyError,AttributeError,IndexError,OverflowError):
@@ -37,6 +38,11 @@ class Handler(h.BaseHTTPRequestHandler):
  def do_GET(self):
   if self.headers.get('Host') not in [f'127.0.0.1:{port}',f'localhost:{port}']:return self.send_error(403)
   kind='application/json'
+  if self.path=='/' and self.headers.get('Host')==f'127.0.0.1:{port}':
+   self.send_response(302)
+   self.send_header('Location',f'http://localhost:{port}/')
+   self.end_headers()
+   return
   if self.path=='/':
    body=pathlib.Path(__file__).with_name('Pocket-regnskap.html').read_bytes()
    body=body.replace(b'<html lang="nb">',b'<html lang="nb" data-server="setup">' if vault.setup else b'<html lang="nb" data-server="login">',1)
@@ -58,10 +64,10 @@ class Handler(h.BaseHTTPRequestHandler):
 if __name__=='__main__':
  server=h.ThreadingHTTPServer(('127.0.0.1',port),Handler)
  port=server.server_port
- vault=Vault(os.environ.get('POCKET_DATA',pathlib.Path.home()/'.pocketregnskap'))
- print(f'Pocket-regnskap · http://127.0.0.1:{port}',flush=True)
+ vault=Vault(os.environ.get('POCKET_DATA',pathlib.Path.home()/'.pocketregnskap'),port=port)
+ print(f'Pocket-regnskap · http://localhost:{port}',flush=True)
  if vault.setup:print('Engangskode for eier:',vault.setup,flush=True)
  if os.environ.get('POCKET_OPEN')=='1':
   import webbrowser
-  webbrowser.open(f'http://127.0.0.1:{port}/')
+  webbrowser.open(f'http://localhost:{port}/')
  server.serve_forever()

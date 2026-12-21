@@ -1,1 +1,2 @@
 cryptography>=46.0.6,<51
+webauthn==2.8.0

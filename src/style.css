@@ -201,3 +201,16 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
  #templates{grid-template-columns:1fr}#security input[type=file]{max-width:100%}
  #sessionBar{margin:4px 0}
 }
+#agreement #keyLogin{margin:12px 0 4px;width:100%;background:#005c50;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+#agreement #keyLogin[hidden]{display:none}
+#agreement #lostKey{background:none;border:none;color:var(--g);padding:10px 0;margin-top:2px;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#agreement #keyLogin{display:flex;justify-content:center;align-items:center;padding:12px 10px;min-height:51px}
+#agreement #keyLogin:not([hidden])+#credentials:before{content:"eller bruk passord";display:block;color:#62746f;font-size:12px;text-align:center;margin:17px 0 0}
+#agreement #keyLogin svg{position:static;flex:none}
+#agreement #keyLogin:disabled{opacity:.7}
+#reserveDialog{max-width:min(94vw,535px);overflow-wrap:anywhere}
+#reserveDialog p,#recoveryRow p,#enrollError{line-height:1.6;margin:10px 0}
+#reserveList{display:grid;gap:8px;padding:16px;background:#eef8f3;color:#11493e;border-radius:14px;text-align:center;font-size:clamp(12px,3.4vw,16px);user-select:all}
+#kept{width:20px;height:20px;margin-right:6px}
+.keySettings h3{display:flex;align-items:center;gap:9px}
+#keyLogin svg,.keySettings svg{width:24px;height:24px}

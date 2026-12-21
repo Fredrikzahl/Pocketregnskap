@@ -8,7 +8,7 @@ fi
 if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv
 fi
-if ! .venv/bin/python -c 'import cryptography; assert (46,0,6)<=tuple(map(int,cryptography.__version__.split(".")))<(51,)' 2>/dev/null; then
+if ! .venv/bin/python -c 'import cryptography, webauthn; assert webauthn.__version__ == "2.8.0"; assert (46,0,6)<=tuple(map(int,cryptography.__version__.split(".")))<(51,)' 2>/dev/null; then
   .venv/bin/python -m pip install -r requirements.txt
 fi
 export POCKET_OPEN=1

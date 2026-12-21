@@ -1,0 +1,35 @@
+POCKETREGNSKAP  /  Lokal utprøving med roller
+Bruk fiktive opplysninger. Prøv først med et lite selskap.
+
+START PÅ MAC
+1. Pakk ut hele mappen. Du trenger Python 3.10 eller nyere fra python.org. Åpne Start-Pocket.command. Hvis du starter manuelt fra Terminal i mappen, bruk bash Start-Pocket.command. Ved første start hentes Python-pakken cryptography og tilhørende avhengigheter til et eget miljø. Det krever nettilgang.
+2. Behold terminalvinduet åpent. Åpne http://127.0.0.1:8151/ dersom nettleseren ikke starter selv. Første gang står engangskoden for eieren i terminalen. Opprett ett brukernavn og et unikt passord på minst 12 tegn. Lagre passordet sikkert. Det finnes ingen passordgjenoppretting i denne versjonen.
+3. Velg Firma og opprett inntil fem selskaper. Bruk testdata. Fyll ut dato for MVA-registrering samt virksomhetsnummer, sone, avgiftssats og feriepengesats der det gjelder. Endring av firmakortet krever ny kontroll av utkastene.
+4. Når du er ferdig, lagre arbeid, logg ut og stopp serveren med Ctrl+C. Serveren er bundet til maskinen. Den kan ikke åpnes direkte fra en annen mobil eller PC. En direkte åpnet HTML-fil er en separat demo uten tilgangskontroll. Ingen gamle demodata flyttes automatisk.
+
+BRUKERE OG KONTROLL
+Velg riktig selskap øverst. Under Firma → Brukere og roller gir eieren tilgang ved å angi brukernavn og rolle. Nye brukere får en engangskode som utløper etter 24 timer. Overlever koden sikkert etter identitetskontroll. Den nye brukeren velger eget passord ved første innlogging. Eksisterende brukernavn viser til samme konto på tvers av selskaper. Ved endringer må berørte brukere logge inn på nytt.
+
+• Eier har full tilgang til alle selskaper og kan administrere brukere, kontrollere, ta kopi og gjenopprette.
+• Registrerer kan lese bilagsarkivet, registrere kjøp og salg og redigere egne utkast. Gi rollen bare til personer som skal se hele bilagsarkivet.
+• Regnskapsfører kan også kontrollere bilag og salg, vedlikeholde tipsplan og arbeide med åtte ordinære innleveringer.
+• Lønnsansvarlig har tilgang til lønn, bonus, a-melding og inntektsmelding. Rollen får ikke bilagsarkivet. Unngå lønnsinformasjon i delte bilag og notater.
+
+Bruk forskjellige personer for utarbeidelse og kontroll. Den som har opprettet eller endret utkastet, kan ikke godkjenne det. Eksempelvis kan regnskapsfører kontrollere eiers bilag og eier kontrollere lønnsansvarliges lønnsutkast. Hvis begge redigerer, må en tredje med riktig rolle kontrollere. Bruk «Send tilbake» med merknad når noe må rettes.
+
+Bruk én økt om gangen per bruker. Logg inn på nytt for å hente endringer fra andre brukere. Ved versjonskonflikt går ikke gammel eksport eller lagring gjennom. Firma viser oppgaver som venter. Kontroller originalen i Arkiv og åpne «Kontroller utkast». Les merknadene, bekreft kontroll og velg Godkjenn eller Send tilbake. Nye endringer opphever godkjenningen. Lønn kontrolleres i Lønn og maler kontrolleres i Maler. Økten utløper etter omtrent 15 minutter uten aktivitet. Ulagrede felt kan gå tapt.
+
+MALER OG EKSPORT
+Velg Maler og riktig tjeneste. Fyll inn periode, ansvarlig og dokumentreferanser eller summer. Ufullstendige grunnlag kan lagres som utkast. Bekreft etter avstemming. En annen bruker kontrollerer før nedlasting. Malene er interne arbeidsark, ikke godkjente RF-skjemaer eller maskinlesbare innleveringer. Kontroller frister, fullmakter og vedlegg. Lever i angitt tjeneste eller fagsystem. Arkiver kvittering og kontroller mottak. Intern godkjenning gir ingen Altinn-fullmakt.
+
+I ZIP-pakken kan uavklarte poster fortsatt inneholde vedlegg, opprinnelig beløp og beskrivelse for avklaring. Blokkerte konteringer får ingen debet- eller kreditbeløp. Uavklarte lønnsposter angis uten beregning. Last ned lønn separat. Tekst og ZIP er ukrypterte. Bruk en avtalt sikker kanal, og fjern kopiene når de ikke lenger trengs.
+
+KOPI OG GJENOPPRETTING
+Under Firma → Sikkerhetskopi og gjenoppretting kan eier lagre en kryptert .pocket-fil for valgt selskap. Velg eget passord og lagre det separat. Kopien omfatter firmakort, utkast, bilag, lønn, maler, tipsplan og logg. Den er ikke en kopi av kontoer, passord eller tilganger. Test gjenoppretting før du stoler på en kopi.
+
+Ved gjenoppretting erstattes valgte selskapsdata. Bekreft organisasjonsnummer og velg riktig fil. Last ned dagens kopi først. I en ny installasjon kan eget selskap gjenopprettes før første firmakort opprettes. For et nytt selskap i en eksisterende installasjon oppretter du først firmakortet med riktig nummer. Eksisterende tilgang beholdes, kontroller medlemmene. Økter avsluttes og utkast krever ny godkjenning.
+
+AVGRENSNINGER
+Lokalt lagres data i ~/.pocketregnskap, med krypteringsnøkkel på samme maskin. Sju roterende filer tar vare på tilstanden før dagens første endring. En ekstra kopi tas før overskriving ved gjenoppretting. Dette beskytter ikke mot tap av hele maskinen. Hold separat kopi. Oppbevar både maskin og kopier sikkert. Bruk diskkryptering og skjermlås. Testutgaven leser alle tillatte data inn i minnet og har en grense på omtrent 100 MB per selskap inkludert kodede vedlegg.
+
+Før reell bruk må hvert selskap avklare behandlingsansvar, informasjon til berørte, rettslig grunnlag, tilgang, sletting og lagring av sikkerhetskopier, hendelsesrutiner og nødvendige avtaler. Logg og eldre kopier kan inneholde opplysninger etter sletting av et utkast. Få en uavhengig sikkerhetsvurdering. Oppbevar originaler, hovedbok og pliktig dokumentasjon i ordinært regnskaps- og lønnssystem.

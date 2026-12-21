@@ -1,0 +1,352 @@
+"""Local single-owner service. Every read and change is scoped on the server."""
+import base64
+import json
+import os
+import re
+import secrets
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+
+
+class Refused(Exception):
+    pass
+
+
+def require(ok, msg='Du har ikke tilgang til denne handlingen.'):
+    if not ok:
+        raise Refused(msg)
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
+
+
+def derive(password, salt):
+    require(isinstance(password, str) and 12 <= len(password.strip()) <= 200,
+            'Velg et passord på 12–200 tegn.')
+    return base64.urlsafe_b64encode(Scrypt(salt=salt, length=32, n=2**16, r=8, p=1).derive(password.encode()))
+
+
+def org_valid(s):
+    return (re.fullmatch('[0-9]{9}', s) and int(s) and
+            sum(int(x)*int(y) for x,y in zip(s,'327654321')) % 11 == 0)
+
+
+def entry_hold(item, firm):
+    if item.get('reconfirm'):
+        return True
+    if item.get('reader') and item['reader'].get('block'):
+        return True
+    if not item.get('sales') and not item.get('attachment'):
+        return True
+    if item.get('confirmed'):
+        if item.get('rate') not in ('12','15','25'):
+            return True
+        amount, rate = item['cents'], int(item['rate'])
+        divisor = 100 if item['sales'] else 100+rate
+        tax = (amount*rate + divisor//2)//divisor
+        gross = amount+tax if item['sales'] else amount
+        if item['tax']!=tax or item['gross']!=gross or not item['lines']:
+            return True
+        return (firm.get('registered') != 'Ja' or not firm.get('since')
+                or item['date'] < firm['since'] or not item.get('rate') in ('12','15','25'))
+    return item.get('rate') != '0'
+
+
+def payroll_hold(item, firm):
+    a = item['a']
+    if any(not firm.get(k) for k in ('unit','zone','aga','holiday')):
+        return True
+    if item.get('basis') != [firm.get(k,'') for k in PAY_FIELDS]:
+        return True
+    zone = re.sub(r'^(SONE)?\s*','',firm['zone'].upper().strip())
+    rates = {'I':14.1,'IA':14.1,'II':10.6,'III':6.4,'IV':5.1,'IVA':7.9,'V':0,
+             '1':14.1,'1A':14.1,'2':10.6,'3':6.4,'4':5.1,'4A':7.9,'5':0}
+    rate = float(a['aga'].replace(',','.'))
+    return (not a['day'].startswith('2026-') or bool(item.get('issues')) or
+            float(firm['aga'].replace(',','.')) != rate or
+            float(firm['holiday'].replace(',','.')) != float(a['holiday'].replace(',','.')) or
+            ((rates.get(zone) != rate or zone in ('IA','1A') or
+              re.search('landbruk|fiske|jordbruk',firm.get('industry',''),re.I)) and
+             len(a.get('exception','').strip())<12))
+
+
+PAY_FIELDS = ['unit','zone','aga','holiday','pension','legal','industry','municipality']
+PAY_FORMS = ('amelding','inntekt')
+FORM_IDS = ('mva','amelding','skattas','skattenk','ars','aksjer','samordnet','eiere','registrering','inntekt')
+ROLES = ('registrer','regnskap','lonn')
+STORES = ('entries','wages','forms')
+
+
+def payroll(store, item):
+    return store == 'wages' or (store == 'forms' and item.get('kind') in PAY_FORMS)
+
+
+def allowed(role, store, item, review=False):
+    if role == 'eier':
+        return True
+    if payroll(store,item):
+        return role == 'lonn'
+    return role == 'regnskap' or (role == 'registrer' and store == 'entries' and not review)
+
+
+def event(book, user, action, **kw):
+    book['log'].append(dict(at=now(), user=user, action=action, **kw))
+
+
+def invalidate(book):
+    for store in STORES:
+        for item in book[store].values():
+            item.pop('review',None)
+
+
+def read_book(book, role):
+    firm = dict(book['firm'])
+    if role not in ('eier','lonn'):
+        for key in ['aga','zone','holiday','pension','payroll']:
+            firm.pop(key,None)
+    if role not in ('eier','regnskap'):
+        for key in ['profit','loss','prepaid','bank','to','system']:
+            firm.pop(key,None)
+    data = dict(firm=firm, revision=book['revision'], role=role,
+                plan=book['plan'] if role in ('eier','regnskap') else {})
+    for store in STORES:
+        data[store] = [a for a in book[store].values() if allowed(role,store,a)]
+    if role == 'eier':
+        data.update(members=book['members'], log=book['log'][-100:], backup=book.get('backup'))
+    return data
+
+
+def atomic(path, content):
+    tmp = path.with_suffix('.tmp')
+    with tmp.open('wb') as f:
+        f.write(content)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp,path)
+
+
+class Vault:
+    def __init__(self, directory):
+        root = Path(directory)
+        root.mkdir(mode=0o700,parents=True,exist_ok=True)
+        self.path = root / 'pocket.bin'
+        key = root / 'server.key'
+        if not key.exists():
+            if self.path.exists():
+                raise RuntimeError('Nøkkelfil mangler. Bevar arkivet og hent riktig nøkkel.')
+            atomic(key,Fernet.generate_key())
+        self.cipher = Fernet(key.read_bytes())
+        self.lock = threading.Lock()
+        self.sessions = {}
+        self.failures = []
+        self.setup = None if self.path.exists() else secrets.token_urlsafe(16)
+
+    def save(self,state):
+        data = self.cipher.encrypt(encode(state))
+        if self.path.exists():
+            # Keep the state before the first change each day in a seven-slot ring.
+            slot = self.path.with_name('dag-%d.bin'%datetime.now().weekday())
+            if not slot.exists() or datetime.fromtimestamp(slot.stat().st_mtime).date()!=datetime.now().date():
+                atomic(slot,self.path.read_bytes())
+        atomic(self.path,data)
+
+    def call(self, data, token):
+        with self.lock:
+            state = (json.loads(self.cipher.decrypt(self.path.read_bytes())) if self.path.exists()
+                     else {'users':{},'books':{}})
+            return self.handle(state,data,token)
+
+    def handle(self, state, d, token):
+        users, books = state['users'], state['books']
+        op = d['op']
+        t = time.monotonic()
+        self.sessions = {k:v for k,v in self.sessions.items() if v[1] > t}
+        if op == 'login':
+            self.failures = [f for f in self.failures if f>t-60]
+            require(len(self.failures)<8,'For mange forsøk. Vent ett minutt.')
+            self.failures.append(t)
+            name = d['user'].strip().lower()
+            require(re.fullmatch('[a-z0-9._-]{2,40}',name),'Bruk 2–40 tegn i brukernavnet (a–z, tall, punktum, bindestrek eller understrek).')
+            account = users.get(name)
+            error = 'Sjekk brukernavn, passord og eventuell engangskode.'
+            if not users or (account and 'invite' in account):
+                code = self.setup if not users else account['invite']
+                require(code and secrets.compare_digest(d.get('code','').strip(),code)
+                        and (not users or account['until']>time.time()),error)
+                salt = secrets.token_bytes(16)
+                account = dict(owner=not users,salt=salt.hex(),password=derive(d['password'],salt).decode())
+            else:
+                require(account and secrets.compare_digest(account['password'],derive(d['password'],bytes.fromhex(account['salt'])).decode()),error)
+            require(d.get('accepted') is True and d.get('version')=='1.0','Godta gjeldende vilkår først.')
+            if 'acceptedAt' not in account:
+                account.update(acceptedAt=now(),version=d['version'])
+            users[name]=account
+            for b in books.values():
+                if account['owner'] or name in b['members']:
+                    event(b,name,'Logget inn')
+            self.save(state)
+            self.setup=None
+            self.failures.pop()
+            token=secrets.token_urlsafe(32)
+            self.sessions[token]=(name,t+900)
+        require(token in self.sessions,'Logg inn på nytt.')
+        user=self.sessions[token][0]
+        if op=='ping':
+            if d.get('active') is True:
+                self.sessions[token]=(user,t+900)
+            return {}
+        self.sessions[token]=(user,t+900)
+        acc=users[user]
+        owner=acc['owner']
+        if op=='logout':
+            self.sessions.pop(token,None)
+            return {}
+        if op=='login':
+            return dict(token=token, user=user, owner=owner, acceptedAt=acc['acceptedAt'],
+                        books=[read_book(b,'eier' if owner else b['members'][user]) for b in books.values()
+                               if owner or user in b['members']])
+        org=d['org']
+        require(org_valid(org),'Ugyldig organisasjonsnummer.')
+        book=books.get(org)
+        if book is None:
+            require(owner and op in ('firm','restore') and len(books)<5)
+            book=dict(revision=0, members={}, entries={}, wages={}, forms={}, plan={}, log=[])
+        role='eier' if owner else book['members'].get(user)
+        require(role)
+        require(book['revision']==d.get('revision'),'Andre har gjort endringer. Logg inn på nytt for å hente siste versjon.')
+        result={}
+        if op=='verify':
+            return {}
+        if op=='firm':
+            require(owner)
+            firm=d['item']
+            require(firm['org']==firm['id']==org and all(isinstance(x,str) for x in firm.values())
+                    and firm['registered'] in ('Ja','Nei','Uavklart') and firm['firm'].strip())
+            prev=book.get('firm',{})
+            if any(prev.get(k)!=firm.get(k) for k in ('registered','since')):
+                for row in book['entries'].values():
+                    if row.get('confirmed'):
+                        row['reconfirm']=True
+            book['firm']=firm
+            invalidate(book)
+            event(book,user,'Lagret firmakort')
+        elif op=='access':
+            require(owner)
+            name=d['user'].strip().lower()
+            require(re.fullmatch('[a-z0-9._-]{2,40}',name) and name!=user,'Velg et annet gyldig brukernavn.')
+            grant=d['role']
+            require(grant in ROLES or grant=='fjern')
+            if grant=='fjern':
+                require(name in book['members'])
+                book['members'].pop(name)
+            else:
+                if name not in users or 'invite' in users[name]:
+                    result['code']=secrets.token_urlsafe(16)
+                    users[name]={'invite':result['code'],'until':time.time()+86400}
+                book['members'][name]=grant
+            self.sessions={k:v for k,v in self.sessions.items() if v[0]!=name}
+            if grant=='fjern' and 'invite' in users[name] and all(name not in b['members'] for b in books.values()):
+                del users[name]
+            event(book,user,'Tilgang · '+name+' · '+grant)
+        elif op=='plan':
+            require(role in ('eier','regnskap') and isinstance(d['item'],dict))
+            book['plan']=d['item']
+        elif op in ('save','review','delete'):
+            store, id_=d['store'],d['id']
+            require(store in STORES and re.fullmatch('[a-f0-9-]{36}',id_))
+            records=book[store]
+            old=records.get(id_)
+            require(not old or allowed(role,store,old))
+            if op=='save':
+                item=d['item']
+                require(item['id']==id_ and item['org']==org and allowed(role,store,item))
+                require(not old or old['org']==org)
+                if role=='registrer' and old:
+                    require(user==old['author'])
+                if store=='forms':
+                    require(item['kind'] in FORM_IDS and (not old or old['kind']==item['kind']))
+                if store=='entries':
+                    require(isinstance(item['sales'],bool) and isinstance(item['cents'],int) and item['cents']>0)
+                    require(all(isinstance(n,int) and n>=0 and side in ('Debet','Kredit') for side,k,n in item['lines'])
+                            and sum(n if side=='Debet' else -n for side,k,n in item['lines'])==0)
+                    if item.get('attachment'):
+                        file=item['attachment']
+                        require(file['type'] in ('image/jpeg','image/png','application/pdf') and
+                                0<len(base64.b64decode(file['data'],validate=True))<=10000000)
+                item.pop('review',None)
+                item.pop('reconfirm',None)
+                item.update(author=user, changed=now(), contributors=sorted(set((old or {}).get('contributors',[])+[user])))
+                records[id_]=item
+                result.update(author=user,changed=item['changed'],contributors=item['contributors'])
+            elif op=='delete':
+                require(old and (owner or (old['author']==user and not old.get('review'))))
+                del records[id_]
+            else:
+                require(old and allowed(role,store,old,True))
+                require(d.get('decision') in ('approved','returned'))
+                require(user not in old['contributors'],'En annen bruker må kontrollere utkastet.')
+                require(d.get('confirm') is True)
+                approved=d.get('decision')=='approved'
+                comment=d.get('comment','').strip()[:500]
+                require(approved or comment,'Skriv hva som må rettes.')
+                if approved:
+                    if store=='entries':
+                        require(not entry_hold(old,book['firm']),'Avklar dokumentasjon og MVA først.')
+                    if store=='wages':
+                        require(not payroll_hold(old,book['firm']),'Avklar lønnsgrunnlaget først.')
+                    if store=='forms':
+                        legal=book['firm'].get('legal')
+                        require(not (legal=='AS' and old['kind']=='skattenk' or
+                                     legal=='ENK' and old['kind'] in ('skattas','aksjer','eiere')))
+                        require(old['period'].strip() and old['responsible'].strip() and len(old['fields'])==4 and
+                                all(s.strip() for s in old['fields']) and old['checked'] is True,'Fyll ut og bekreft alle punktene.')
+                old['review']=result['review']=dict(by=user,at=now(),approved=approved,comment=comment)
+            event(book,user,{'save':'Lagret','delete':'Slettet','review':'Godkjent' if d.get('decision')=='approved' else 'Returnert'}[op],store=store,id=id_)
+        elif op=='backup':
+            require(owner)
+            salt=secrets.token_bytes(16)
+            cipher=Fernet(derive(d['password'],salt))
+            copy={k:v for k,v in book.items() if k not in ('members','revision')}
+            result['file']='POCKET1.'+salt.hex()+'.'+cipher.encrypt(encode(copy)).decode()
+            book['backup']=result['backup']=now()
+            event(book,user,'Opprettet kryptert kopi')
+        elif op=='restore':
+            require(owner and d.get('confirm')==org)
+            try:
+                tag,salt,ciphertext=d['file'].split('.')
+                require(tag=='POCKET1' and len(salt)==32)
+                data=Fernet(derive(d['password'],bytes.fromhex(salt))).decrypt(ciphertext.encode())
+                saved=json.loads(data)
+            except (InvalidToken,ValueError,TypeError):
+                raise Refused('Feil passord eller skadet sikkerhetskopi.')
+            require(saved['firm']['org']==saved['firm']['id']==org and
+                    all(i['org']==org for s in STORES for i in saved[s].values()),'Kopien tilhører et annet selskap.')
+            if book['revision']:
+                atomic(self.path.with_name('for-gjenoppretting.bin'),self.path.read_bytes())
+            for k in (*STORES,'firm','plan'):
+                book[k]=saved[k]
+            if not book['revision']:
+                book['log']=saved['log']
+            invalidate(book)
+            event(book,user,'Gjenopprettet kopi · ny kontroll kreves')
+            self.sessions={k:v for k,v in self.sessions.items() if k==token}
+        else:
+            raise Refused('Ukjent handling.')
+        if op in ('save','plan','firm','restore'):
+            require(len(encode(book))<100_000_000,
+                    'Lokal kapasitetsgrense nådd. Last ned sikkerhetskopi før du fortsetter.')
+        book['revision']+=1
+        books[org]=book
+        self.save(state)
+        result['revision']=book['revision']
+        return result

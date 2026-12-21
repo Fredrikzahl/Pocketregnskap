@@ -8,6 +8,16 @@
     <h1 id="profileTitle">Opprett lokal profil</h1>
     <p id="introTerms">Profilen gjelder alle selskapene dine i denne nettleseren. Bruk bare testdata.</p>
     <label id="aliasLabel">Profilnavn (valgfritt)<input id="alias" placeholder="Min profil" maxlength="50" autocomplete="off"></label>
+    <div id=credentials hidden>
+      <label>Brukernavn<input id=username autocomplete=username autocapitalize=none maxlength=40></label>
+      <label>Passord<input type=password id=password autocomplete=current-password minlength=12 maxlength=200 placeholder="Minst 12 tegn"></label>
+      <label>Engangskode ved første innlogging<input id=invite autocomplete=off placeholder="Fra eier eller terminal"></label>
+    </div>
+    <details class=privacyBox><summary>Personvern og lagring</summary><div id=privacyText>
+    <p>Bruk fiktive data under utprøving. Selskapet må avklare behandlingsansvar, kontaktpunkt, rettslig grunnlag og oppbevaring før reell bruk. Kontakt selskapets ansvarlige om innsyn, retting eller sletting. Du kan klage til Datatilsynet.</p>
+    <p>Profil og godkjenning brukes til tilgang og kontroll. Kvitteringer, motparter og ansattnumre brukes til regnskapsutkast. Bilag leses på enheten. Valgte oppslag sender org.nr. til Brreg, valutakode og dato til Norges Bank eller tjeneste-ID til Altinn.</p><p id=storageInfo>Demoen lagrer data i delt nettleserlagring til du sletter dem. Alle med samme nettleserprofil kan se dataene.</p>
+    <p>Unngå fødselsnummer, helseopplysninger og BankID. Lokale eksportfiler kan leses av andre. Bruk en sikker kanal og fjern kopier etter avtalt rutine.</p>
+    </div></details>
     <div id="termsCopy">
       <div class="between clauseTitle"><h2>@[shield-check]Ansvar og bruk</h2><small>Versjon <span id="version">1.0</span></small></div>
       <p><strong>Du bruker Pocket-regnskap på eget ansvar.</strong> Du er ansvarlig for at opplysningene og bilagene du leverer til regnskapsfører eller bruker til bokføring og rapportering, er riktige, fullstendige og levert i tide.</p>
@@ -16,6 +26,7 @@
       <p>Så langt loven tillater det, fraskriver leverandøren seg ansvar for tap som skyldes feil i opplysninger du gir, eller at du bruker forslag uten nødvendig kontroll. Vilkårene begrenser ikke ufravikelige rettigheter eller regnskapsførerens selvstendige plikter.</p>
     </div>
     <label class="row assent"><input id="acceptTerms" type="checkbox" required autocomplete="off"><span id="declaration">Jeg har lest og godtar vilkårene. Jeg tar ansvar for det jeg leverer til regnskapsfører.</span></label>
+    <p role=alert id=loginError hidden></p>
     <button class="primary" id="makeProfile" type="submit" disabled>Godta og opprett profil</button>
     <button id="decline" type="button">Jeg godtar ikke</button>
     <small>Godkjenningen lagres lokalt med profilnavn, vilkårstekst, versjon og tidspunkt.</small>
@@ -29,8 +40,9 @@
   <button id="retryProfile" hidden>Last inn på nytt</button>
 </div>
 
-<div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Arkiv</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
+<div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Arkiv</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button><button>@[files]Maler</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
+<div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
 <section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active>@[receipt-text]Kvittering</button><button type=button>@[file-text]Fakturagrunnlag</button></div>
@@ -107,7 +119,7 @@
 <p>Utvalgte regler for 2026. Kontroller vilkår og oppdateringer før bruk. Kilde til temaer er de fem skannede utdragene av <a target=_blank href="https://www.sjekkregnskapet.no/bok">Skattekutt for gründere</a>. Enkelte skannesider er utydelige. Kildelenkene gir bakgrunn for vurderingen. Rådene er selvstendige vurderinger.</p>
 </section>
 <section hidden><h1>Mine selskaper</h1><div class=between><p id=slots></p><button id=createFirm class=mint>@[plus]Nytt selskap</button></div><div id=portfolio></div><p>Alle perioder · Lagre utkast før du lukker eller laster inn siden på nytt. Demofirmaet er separat.</p>
-<div id="profileInfo" class="card between"><div><b id="profileName"></b><p id="approvalDate"></p></div><button id="showTerms" class="mint">@[shield-check]Vis vilkår</button></div></section>
+<div id=security></div><div id="profileInfo" class="card between"><div><b id="profileName"></b><p id="approvalDate"></p></div><button id="showTerms" class="mint">@[shield-check]Vis vilkår</button></div></section>
 <section hidden>
 <h1>Lønn og bonus</h1><p id=pfirm></p><div class=grid style="margin-top:20px">
 <form class=card id=wage>
@@ -118,12 +130,18 @@
 <label>Forskuddstrekk i kr fra lønnssystemet<input name=ded inputmode=decimal placeholder="Hele trekket, inkludert bonus" required></label>
 <div class=pair><label>Feriepenger (%)<input name=holiday inputmode=decimal required placeholder="Se avtale"></label><label>Arbeidsgiveravgift (%)<input name=aga inputmode=decimal required placeholder="Se sone"></label></div>
 <label>Arbeidsgivers pensjonsinnskudd (kr)<input name=otp inputmode=decimal placeholder="Avklar med pensjonsleverandør"></label>
+<details id=exceptionBox><summary>Dokumentert særregel for sats</summary><label>Grunnlag og henvisning til dokumentasjon<input name=exception maxlength=260 placeholder="F.eks. vedtak, næring og virkningsdato"></label></details>
+<label class=row hidden id=employeeRow><input type=checkbox name=employee>Dette er en ansatt, ikke eieruttak</label>
 <label>Periode, bonusavtale og andre forhold<textarea name=memo required placeholder="F.eks. mars 2026, bonus for salgsresultater i 1. kvartal"></textarea></label>
 <button class=primary id=paySave>Lagre lønnsutkast</button><button type=button id=payReset>Nytt utkast</button></form>
 <aside id=payPreview tabindex="-1"><div class="card summary"><p>Etter oppgitt forskuddstrekk</p><strong id=netpay aria-live=polite>–</strong><div id=cost></div></div><div id=paytips aria-live=polite></div></aside></div>
 <h2>Lagrede lønnsutkast</h2><div id=payList></div><button class=primary id=payExport>Last ned separat lønnsgrunnlag</button>
 </section>
-<footer>@[hard-drive] Lagres bare i denne nettleseren. Ta vare på originalene og hent ut en kopi fra arkivet. Ingen automatisk innsending.</footer>
+<section id=filingPage hidden><div class=intro><div><h1>Innleveringer</h1><p id=filingCompany></p></div></div>
+<div id=filingWork></div>
+<div class=card id=templateIntro><h2>Velg en mal</h2><p>Lag et arbeidsgrunnlag for Altinn eller riktig fagsystem. Du må levere og signere i mottakerens løsning.</p>
+<div id=templates></div></div><div id=filingList></div></section>
+<footer id=storageFooter>@[hard-drive] Lagres bare i denne nettleseren. Ta vare på originalene og hent ut en kopi fra arkivet. Ingen automatisk innsending.</footer>
 </main>
 <dialog id=dialog aria-labelledby=firmTitle><form id=add><h3 id=firmTitle>@[building-2]Firmakort</h3><p class=privacy>Bruk testdata. Opplysningene lagres i denne nettleseren. Hold passord, BankID og API-nøkler utenfor.</p>
 <div class=pair><label>Organisasjonsnummer<input name=org inputmode=numeric pattern="[0-9]{9}" required></label><button type=button id=brbtn style="align-self:end">Hent fra Brønnøysund</button></div>

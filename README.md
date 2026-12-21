@@ -4,13 +4,25 @@ Norsk testapp for å samle bilag, fakturagrunnlag og spørsmål til regnskapsfø
 
 ![Registrering og kontroll på PC og mobil](docs/Pocket-visning.png)
 
-## Prøv appen
+## Lokal versjon med innlogging
 
-1. Last ned prosjektet og pakk det ut. Kjør `python3 server.py` fra prosjektmappen. På Windows kan du bruke `py server.py`.
-2. Åpne [Pocket-regnskap lokalt](http://127.0.0.1:8151/). Les [vilkårene](docs/Ansvar-og-bruk.txt) og opprett en lokal profil hvis du godtar dem.
-3. Velg **Demofirma AS → Registrer → Prøv AI-leser**. Kontroller kvittering, MVA og konteringsforslag. Lagre utkastet og åpne regnskapspakken i Arkiv.
+På Mac kan du kjøre `bash Start-Pocket.command` i prosjektmappen. Alternativt bruker du Python 3.10 eller nyere med et eget miljø.
 
-Du kan også åpne den ferdige filen [Pocket-regnskap.html](Pocket-regnskap.html) lokalt i en nettleser. Enkelte nettlesere begrenser lagring og oppslag ved direkte filåpning. Bruk samme adresse og nettleser hver gang for å finne igjen dataene.
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py
+```
+
+Åpne [Pocket lokalt](http://127.0.0.1:8151/). Første engangskode vises i terminalen. Les [Start her](docs/Start-her.txt) om oppsett, roller, sikkerhet og gjenoppretting. Bruk testdata.
+
+- **Firma** gir eieren tilgang til brukere, roller per selskap, hendelser og krypterte kopier. De andre rollene er registrerer, regnskapsfører og lønnsansvarlig.
+- **Arkiv og Lønn** skiller mellom utkast, returnerte og godkjente poster. En annen bruker kontrollerer før beløp frigis i forslagene. Endringer krever ny kontroll.
+- **Maler** har ti arbeidsark for innlevering via Altinn og andre fagsystemer. MVA-melding, a-melding, skattemelding for AS og ENK, årsregnskap, aksjonærregisteroppgave, Samordnet registermelding, reelle rettighetshavere, registrering i MVA-registeret og inntektsmelding. Du må levere og signere eksternt.
+
+## Frittstående demo uten tilgangskontroll
+
+Åpne [Pocket-regnskap.html](Pocket-regnskap.html) for lokal testing uten server. Godta [vilkårene](docs/Ansvar-og-bruk.txt), velg Demofirma AS → Registrer → Prøv AI-leser og kontroller utkastet. Den delte nettleserlagringen i demoen er separat fra serveren. Tidligere demodata flyttes ikke automatisk. Innlogging, godkjenning fra en annen bruker og serverkopier krever den lokale serverversjonen.
 
 ## Hva testversjonen gjør
 
@@ -28,7 +40,7 @@ Velg **Vis avlest tekst** for å sammenligne med originalen. Avklar betalingsmå
 
 Oppslag startes av brukeren. Brreg mottar organisasjonsnummeret, Norges Bank mottar valutakode og dato, og Altinn mottar en fast tjeneste-ID. Lokalt går oppslag via server.py med direkte oppslag som reserve. I den statiske mobiltesten brukes direkte forespørsler som enkelte tjenester og nettlesere kan blokkere. Altinn-funksjonen verifiserer ingen fullmakter og sender ingen meldinger.
 
-**Bruk bare fiktive data.** Profilen og godkjenningen lagres i nettleseren. Personer som deler nettleserprofil har tilgang til de samme dataene. Appen har ingen identitetskontroll, sikkerhetskopiering eller synkronisering. Den utfører ingen automatisk bokføring, betaling, fakturautsendelse eller innsending til myndigheter. Kontroller regler, satser og utkast med regnskapsfører.
+**Bruk bare fiktive data.** I demoen lagres profilen og godkjenningen i nettleseren. Personer som deler nettleserprofil har tilgang til de samme dataene. Demoen har ingen identitetskontroll, sikkerhetskopiering eller synkronisering. Den utfører ingen automatisk bokføring, betaling, fakturautsendelse eller innsending til myndigheter. Kontroller regler, satser og utkast med regnskapsfører.
 
 ## Dokumentasjon
 
@@ -38,7 +50,7 @@ Filmene viser en tidligere utgave av appen.
 
 ## Utvikling
 
-Bruk Python 3 og Node.js med npm. HTML, CSS og JavaScript ligger i `src/`. Byggeskriptet setter inn demokvittering, Manrope, Lucide-ikoner, fflate, PDF.js, Tesseract og norsk språkmodell sammen med lisensene. Legg ved oppdatert `Pocket-regnskap.html` når du gjør endringer i kildekoden.
+Aktiver Python-miljøet med `source .venv/bin/activate`. Bruk Node.js med npm. HTML, CSS og JavaScript ligger i `src/`. Byggeskriptet setter inn demokvittering, Manrope, Lucide-ikoner, fflate, PDF.js, Tesseract og norsk språkmodell sammen med lisensene. Legg ved oppdatert `Pocket-regnskap.html` når du gjør endringer i kildekoden.
 
 ```sh
 npm ci
@@ -46,6 +58,9 @@ npm run build
 npx playwright install chromium webkit
 npm test
 npm run test:webkit
+python3 -m unittest discover -s tests
+npm run test:secure
+node tests/secure.cjs wk
 ```
 
 Testene starter en midlertidig lokal server med den ferdige HTML-filen. De kontrollerer blant annet bilde- og PDF-lesing uten nettverk, vilkår, lagring, bilag, tips, lønn, eksport og skillet mellom selskaper. Bruk `CHROMIUM_PATH` eller `WEBKIT_PATH` for å velge en lokal nettleser som støttes av Playwright.

@@ -4,6 +4,8 @@ Norsk testapp for å samle bilag, fakturagrunnlag og spørsmål til regnskapsfø
 
 ![Registrering og kontroll på PC og mobil](docs/Pocket-visning.png)
 
+[Arbeidsplan og mål for pilot](docs/Arbeidsplan.md)
+
 ## Lokal versjon med innlogging
 
 På Mac kan du kjøre `bash Start-Pocket.command` i prosjektmappen. Alternativt bruker du Python 3.10 eller nyere med et eget miljø.
@@ -17,7 +19,7 @@ python3 -m venv .venv
 Åpne [Pocket lokalt](http://localhost:8151/). Første engangskode vises i terminalen. Les [Start her](docs/Start-her.txt) om oppsett, roller, sikkerhet og gjenoppretting. Bruk testdata.
 
 - **Firma** gir eieren tilgang til brukere, roller per selskap, hendelser og krypterte kopier. De andre rollene er registrerer, regnskapsfører og lønnsansvarlig.
-- **Arkiv og Lønn** skiller mellom utkast, returnerte og godkjente poster. En annen bruker kontrollerer før beløp frigis i forslagene. Endringer krever ny kontroll.
+- **Oppfølging og Lønn** skiller mellom utkast, returnerte og godkjente poster. En annen bruker kontrollerer før beløp frigis i forslagene. Endringer krever ny kontroll.
 - **Maler** har ti arbeidsark for innlevering via Altinn og andre fagsystemer. MVA-melding, a-melding, skattemelding for AS og ENK, årsregnskap, aksjonærregisteroppgave, Samordnet registermelding, reelle rettighetshavere, registrering i MVA-registeret og inntektsmelding. Du må levere og signere eksternt.
 
 ## Passnøkler på lokal server

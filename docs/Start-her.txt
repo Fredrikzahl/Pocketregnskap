@@ -7,6 +7,18 @@ START PÅ MAC
 3. Velg Firma og opprett inntil fem selskaper. Bruk testdata. Fyll ut dato for MVA-registrering samt virksomhetsnummer, sone, avgiftssats og feriepengesats der det gjelder. Endring av firmakortet krever ny kontroll av utkastene.
 4. Når du er ferdig, lagre arbeid, logg ut og stopp serveren med Ctrl+C. Serveren er bundet til maskinen. Den kan ikke åpnes direkte fra en annen mobil eller PC. En direkte åpnet HTML-fil er en separat demo uten tilgangskontroll. Ingen gamle demodata flyttes automatisk.
 
+OPPFØLGING
+På mobil finner du Firma, Tips, Lønn og Maler under Mer når du har tilgang. Velg Oppfølging og filtrer på Til kontroll, Venter på svar, Faglig vurdering eller Godkjent. Åpne Vis debet og kredit for å kontrollere forslaget under registrering.
+
+Skriv spørsmål på bilaget. Når du er usikker på fradrag, la avkrysningen stå åpen. Regnskapsfører kan sende bilaget tilbake eller velge en firesifret kostnadskonto i klasse 4–7 og begrunne føring av hele beløpet uten MVA-fradrag. Hvis bare deler av avgiften gir fradrag, velg «Fordel kjøp og vurder MVA». Fyll ut kostnadskonto, sats, bruttobeløp, faktisk fradrag i kroner og eventuell konto for inngående MVA. Null er standard. Vurder fradragsrett, dokumentasjon, eventuell privat andel og bokføringskonto separat. Hver linje må gjelde selskapets kostnad. Private kjøp som selskapet ikke skal dekke må holdes utenfor. Ved privat utlegg for selskapet, oppgi hvem som la ut. Regnskapsføreren velger motkonto ved kontroll.
+
+Appen kontrollerer beløp og sum, men kjenner ikke firmaets kontoplan og avgjør ikke hva som er lovlig fradrag. For flere avleste satser kan regnskapsfører fordele norske enkeltsidebilag med gjenkjente satser. Uleselige originaler, utenlandsk valuta og kreditnotaer krever separat oppfølging.
+
+Ved endring faller godkjenningen bort. Tidligere vurderinger følger bilaget i arkivet og mappen historikk i ZIP-filen. Tidligere versjoner av selve vedlegget tas ikke vare på her. Sletting av bilaget sletter også historikken fra aktivt arkiv. Bruk fagsystemet for pliktig oppbevaring.
+
+FIKEN
+Eier og regnskapsfører får en lokal forhåndsvisning under «Se regnskapspakke» for utvalgte godkjente kjøp med én sats på 25 prosent. Mappen Fiken-test i ZIP-filen inneholder JSON-eksempler med beløp i øre, bilag og organisasjonsnummer. Disse er kun for testing. Ingen API-tilgang er aktivert, og ingen kjøp er overført. Unngå dobbeltføring.
+
 PASSNØKKEL
 Logg inn med brukernavn og passord. Velg Firma → Passnøkkel, bekreft passordet og trykk «Aktiver passnøkkel». Bruk skjermlåsen som enheten tilbyr. Det kan være Touch ID, Face ID, Windows Hello eller PIN. Appen mottar en offentlig nøkkel, aldri fingeravtrykk eller ansiktsdata.
 

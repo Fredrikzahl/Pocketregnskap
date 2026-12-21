@@ -26,7 +26,7 @@ try{
  const record=await saved();assert.equal(record.name,'Eksempel <Test>');assert.equal(record.version,'1.0');assert(record.acceptedAt);assert(record.terms.includes('eget ansvar'))
  await click('#example');await p.waitForFunction(()=>!runningScan,null,{timeout:45000});await p.check('[name=confirmed]');await click('#save');await wait('#list .item')
  await p.reload();await wait('#save:enabled');assert.deepEqual(await saved(),record)
- await click('nav button:nth-child(4)');await click('#showTerms');await wait('#receiptCopy')
+ if(await p.isVisible('#moreNav'))await p.click('#moreNav');await click('nav button:nth-child(4)');await click('#showTerms');await wait('#receiptCopy')
  assert((await p.innerText('#panelBody')).includes(record.name))
  if(!wk){
    const download=p.waitForEvent('download');await click('#receiptCopy')

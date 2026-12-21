@@ -109,9 +109,67 @@ def event(book, user, action, **kw):
     book['log'].append(dict(at=now(), user=user, action=action, **kw))
 
 
+def past_reviews(item):
+    history = list(item.get('history', []))
+    if item.get('review'):
+        history.append(dict(item['review'], question=item.get('question',''),
+                            party=item.get('party',''), cents=item.get('cents',0),
+                            note=item.get('note','')))
+    return history
+
+
+def allocate(item, firm, request):
+    """Validate the accountant's allocation and generate balanced purchase lines in øre."""
+    parts = request.get('parts')
+    require(isinstance(parts,list) and 1 <= len(parts) <= 20)
+    require(not item['sales'] and item.get('attachment') and not item.get('reconfirm'))
+    scan = item.get('reader') or {}
+    detected = scan.get('splitRates') or []
+    require(not scan.get('block') or len(detected)>1, 'Lesesperren må avklares først.')
+    credit = item.get('pay')
+    if credit == 'Privat utlegg':
+        require(item.get('payer','').strip(),'Oppgi hvem som la ut.')
+        account = request.get('credit','')
+        require(re.fullmatch('2[0-9]{3}',account) and not account.startswith('27'),
+                'Velg en gyldig motkonto i klasse 2 utenfor MVA-gruppen.')
+        credit = account+' Privat utlegg'
+    else:
+        require(credit in ('1920 Bank / firmakort (debet)','2400 Leverandørgjeld (ubetalt)','1900 Kontanter'))
+    total = tax = 0
+    lines = []
+    for part in parts:
+        require(isinstance(part,dict))
+        cost, rate = part.get('cost',''), part.get('rate')
+        amount, deduction = part.get('amount'), part.get('deduction')
+        require(re.fullmatch('[4-7][0-9]{3}',cost) and rate in ('0','12','15','25'))
+        require(type(amount) is int and amount>0 and type(deduction) is int)
+        maximum = (amount*int(rate)+(100+int(rate))//2)//(100+int(rate))
+        require(0<=deduction<=maximum,'Fradraget overstiger MVA på linjen.')
+        if deduction:
+            require(firm.get('registered')=='Ja' and firm.get('since') and item.get('date','')>=firm['since'],
+                    'Kontroller selskapets MVA-registrering og dato.')
+            require((item.get('registryInfo') or {}).get('vat') is not False)
+            require(re.fullmatch('271[0-9]',part.get('vat','')),'Kontroller konto for inngående MVA.')
+        lines.append(['Debet',cost+' Kostnad',amount-deduction,rate])
+        if deduction:
+            lines.append(['Debet',part['vat']+' Inngående MVA',deduction,rate])
+        tax += deduction
+        total += amount
+    require(total==item['cents'],'Fordelingen må stemme med hele bilaget.')
+    rates = {part['rate'] for part in parts}
+    if detected:
+        require(rates==set(detected),'Bruk alle satsene på bilaget.')
+    elif item.get('rate'):
+        require(rates=={item['rate']},'Kontroller satsen mot originalen.')
+    lines.append(['Kredit',credit,total,''])
+    return dict(lines=lines,tax=tax)
+
+
 def invalidate(book):
     for store in STORES:
         for item in book[store].values():
+            if store=='entries':
+                item['history']=past_reviews(item)
             item.pop('review',None)
 
 
@@ -325,6 +383,9 @@ class Vault:
                 if store=='forms':
                     require(item['kind'] in FORM_IDS and (not old or old['kind']==item['kind']))
                 if store=='entries':
+                    item['history']=result['history']=past_reviews(old or {})
+                    for field,limit in [('payer',100),('question',350)]:
+                        require(isinstance(item.get(field,''),str) and len(item.get(field,''))<=limit)
                     require(isinstance(item['sales'],bool) and isinstance(item['cents'],int) and item['cents']>0)
                     require(all(isinstance(n,int) and n>=0 and side in ('Debet','Kredit') for side,k,n in item['lines'])
                             and sum(n if side=='Debet' else -n for side,k,n in item['lines'])==0)
@@ -348,9 +409,23 @@ class Vault:
                 approved=d.get('decision')=='approved'
                 comment=d.get('comment','').strip()[:500]
                 require(approved or comment,'Skriv hva som må rettes.')
+                account=d.get('expenseAccount','')
+                allocation=None
                 if approved:
                     if store=='entries':
-                        require(not entry_hold(old,book['firm']),'Avklar dokumentasjon og MVA først.')
+                        require(not old.get('question') or comment,'Svar på spørsmålet før godkjenning.')
+                        if 'parts' in d:
+                            require(role=='regnskap' and comment and not account,'Regnskapsfører må begrunne fordelingen.')
+                            allocation=allocate(old,book['firm'],d)
+                        elif account:
+                            require(role=='regnskap' and comment and re.fullmatch('[4-7][0-9]{3}',account))
+                            require(not old['sales'] and not old.get('confirmed') and not old.get('reconfirm'))
+                            require(old.get('attachment') and not (old.get('reader') or {}).get('block'))
+                            require(old.get('pay') in ('1920 Bank / firmakort (debet)','2400 Leverandørgjeld (ubetalt)','1900 Kontanter'))
+                        else:
+                            require(old.get('pay')!='Privat utlegg','Regnskapsfører må avklare motkonto.')
+                            require(not entry_hold(old,book['firm']),'Avklar dokumentasjon og MVA først.')
+                            require(old['lines'] and all(re.match('[0-9]{4} ',k) for _,k,_ in old['lines']),'Kontroller konto først.')
                     if store=='wages':
                         require(not payroll_hold(old,book['firm']),'Avklar lønnsgrunnlaget først.')
                     if store=='forms':
@@ -359,7 +434,13 @@ class Vault:
                                      legal=='ENK' and old['kind'] in ('skattas','aksjer','eiere')))
                         require(old['period'].strip() and old['responsible'].strip() and len(old['fields'])==4 and
                                 all(s.strip() for s in old['fields']) and old['checked'] is True,'Fyll ut og bekreft alle punktene.')
+                if store=='entries':
+                    old['history']=result['history']=past_reviews(old)
                 old['review']=result['review']=dict(by=user,at=now(),approved=approved,comment=comment)
+                if allocation:
+                    old['review']['allocation']=allocation
+                if approved and store=='entries' and account:
+                    old['review']['expenseAccount']=account
             event(book,user,{'save':'Lagret','delete':'Slettet','review':'Godkjent' if d.get('decision')=='approved' else 'Returnert'}[op],store=store,id=id_)
         elif op=='backup':
             require(owner)

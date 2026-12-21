@@ -151,7 +151,8 @@ function parseReceipt({text,confidence,pages=1,source}){
     for(const k of Object.keys(fields))delete fields[k]
     block=true
   }
-  return {source,fields,warnings,block,total,currency:foreign&&currencies.length===1&&currencies[0]!=='NOK'?currencies[0]:null}
+  const splitRates=rates.length>1&&!foreign&&!refund&&pages===1&&(confidence==null||confidence>=55)&&rates.every(t=>['0','12','15','25'].includes(t))?rates:[]
+  return {source,fields,warnings,block,splitRates,total,currency:foreign&&currencies.length===1&&currencies[0]!=='NOK'?currencies[0]:null}
 }
 
 function scanView(){

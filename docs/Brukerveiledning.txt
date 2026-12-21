@@ -1,6 +1,8 @@
 POCKET-REGNSKAP  /  Frittstående HTML-demo for 2026
 For server med innlogging, roller og sikkerhetskopi, se Start-her.txt.
 
+På mobil finner du flere funksjoner under Mer. Spørsmål på enkeltbilag følger valgt periode i eksporten.
+
 Lokal profil og ansvar
 Ved første åpning må du lese og godta vilkårene for å opprette én lokal profil. Har du brukt en eldre versjon, må du også godta vilkårene. Et avslag lar eksisterende data ligge urørt. Ved endringer i vilkårene må du godta på nytt. Under Firma finner du Vis vilkår og kan laste ned en kopi med dato og versjon.
 
@@ -18,7 +20,7 @@ Kom i gang
 1. Pakk ut filene sammen. Du kan åpne Pocket-regnskap.html direkte for å prøve appen uten server. Enkelte nettlesere blokkerer lokale oppslag.
 2. Ved lokal kjøring med server bruker du egen innlogging. Følg Start-her.txt.
 3. Velg Firma og Nytt selskap. For å prøve oppslaget, skriv inn det offentlige organisasjonsnummeret 974760673, velg Hent fra Brønnøysund og deretter Avbryt. Legg inn egne testdata. Under Tips kan du prøve Altinns ressursregister.
-4. Registrer bilag og fakturagrunnlag. Kontroller merknadene i Arkiv. Velg ønsket måned eller alle måneder før du åpner «Se regnskapspakke». Hver ZIP gjelder hele den valgte perioden for ett firma, også poster som er skjult av søk og filtre. Sjekklisten gjelder hele firmaet. Kontroller tidligere eksporterte poster mot ID slik at de ikke bokføres flere ganger. Utkast som er endret beholder ID. Oppdater utkast etter endring av firmaets MVA-status.
+4. Registrer bilag og fakturagrunnlag. Kontroller merknadene under Oppfølging. Velg ønsket måned eller alle måneder før du åpner «Se regnskapspakke». Hver ZIP gjelder hele den valgte perioden for ett firma, også poster som er skjult av søk og filtre. Sjekklisten gjelder hele firmaet. Kontroller tidligere eksporterte poster mot ID slik at de ikke bokføres flere ganger. Utkast som er endret beholder ID. Oppdater utkast etter endring av firmaets MVA-status.
 5. Lønn har egen lagring og egen rapport. Bruk fiktive ansattnumre og trekk fra lønnssystemet. Kontroller satser og lønnsarter. Bruk en sikker kanal ved overlevering.
 
 Begrensninger

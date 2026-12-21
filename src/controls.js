@@ -12,12 +12,92 @@ function reviewLabel(a){
  const r=a.review
  return 'Av '+a.author+' · '+(r?(approved(a)?'Godkjent':'Returnert')+' av '+r.by+' · '+fmtTime(r.at)+(r.comment?' · '+r.comment:''):'Venter på kontroll')
 }
+function historyText(a){
+ return (a.history||[]).map(h=>[
+   fmtTime(h.at)+' · '+h.by+' · '+(h.approved?'Godkjent':'Returnert'),
+   h.party+' · '+money(h.cents),h.note,h.question,h.comment,
+   h.expenseAccount?'Uten MVA-fradrag på '+h.expenseAccount:'',
+   ...(h.allocation?.lines||[]).map(([d,k,n])=>d+' '+k+' '+money(n))
+ ].filter(Boolean).join('\n')).join('\n\n')
+}
+function manualAllocation(a){
+ return approved(a)&&a.review.allocation
+}
+function allocationForm(item,initialBlocked){
+ const privatePay=item.pay==='Privat utlegg'
+ const mandatory=privatePay||item.reader?.block
+ const box=document.createElement('div')
+ box.className='allocation'
+ box.innerHTML='<label class=row><input type=checkbox id=split>Fordel kjøp og vurder MVA</label><div id=splitFields><p>Bruk beløp inkl. MVA fra originalen. Før bare dokumentert, fradragsberettiget MVA. Ved delvis fradrag oppgir du fradragsbeløpet i kroner.</p>'+
+ (privatePay?'<label>Motkonto for utlegg · '+esc(item.payer)+'<input id=credit maxlength=4 inputmode=numeric placeholder="Kontonummer"></label>':'')+
+ '<div id=parts></div><button id=another>Legg til linje</button><p id=remaining role=status></p></div>'
+ $('reviewNote').parentNode.before(box)
+ const split=$('split'), fields=$('splitFields'),button=$('approve'),defaultLabel=button.textContent
+ split.checked=split.disabled=!!mandatory
+ function cents(val){
+   return /^\d{1,10}([.,]\d{1,2})?$/.test(val)?Math.round(Number(val.replace(',','.'))*100):-1
+ }
+ function values(){
+   return [...$('parts').children].map(row=>{
+     const [cost,rate,amount,deduction,vat]=[...row.querySelectorAll('input,select')].map(el=>el.value.trim())
+     return {cost,rate,amount:cents(amount),deduction:cents(deduction),vat}
+   })
+ }
+ function refresh(){
+   fields.hidden=!split.checked
+   const expense=$('expenseAccount')
+   if(expense){
+     expense.parentNode.hidden=expense.parentNode.nextElementSibling.hidden=split.checked
+   }
+   if(!split.checked){
+     button.disabled=expense?!/^[4-7]\d{3}$/.test(expense.value):initialBlocked
+     button.textContent=defaultLabel
+     return
+   }
+   const parts=values()
+   const left=item.cents-parts.reduce((sum,t)=>sum+Math.max(t.amount,0),0)
+   $('remaining').textContent=left?'Gjenstår å fordele · '+money(left):'Hele kjøpet er fordelt · '+money(item.cents)
+   button.disabled=!!left||!parts.length
+   button.textContent='Godkjenn fordeling'
+   $('another').disabled=parts.length>=20
+ }
+ function add(rate,amount){
+   const row=document.createElement('fieldset')
+   row.innerHTML='<legend>Kostnadslinje</legend><div class=pair><label>Kostnadskonto<input inputmode=numeric maxlength=4></label><label>MVA-sats<select><option value="">Velg</option><option value=25>25 %</option><option value=15>15 %</option><option value=12>12 %</option><option value=0>0 %</option></select></label><label>Brutto i kr<input inputmode=decimal></label><label>Fradrag i kr<input inputmode=decimal value="0"></label></div><label>MVA-konto ved fradrag<input inputmode=numeric maxlength=4 placeholder="271x"></label><button>Fjern linje</button>'
+   row.querySelector('select').value=rate||''
+   row.querySelectorAll('input')[1].value=amount||''
+   row.querySelector('button').onclick=()=>{row.remove();refresh()}
+   $('parts').append(row)
+ }
+ const rates=item.reader?.splitRates
+ if(rates?.length)rates.forEach(rate=>add(rate))
+ else add(item.rate,(item.cents/100).toFixed(2).replace('.',','))
+ $('another').onclick=()=>{add(item.rate);refresh()}
+ box.oninput=refresh
+ refresh()
+ return ()=>split.checked?{parts:values(),credit:privatePay?$('credit').value:''}:{}
+}
+function grossReview(a){
+ return approved(a)&&a.review.expenseAccount
+}
+function canGross(a){
+ return !a.sales&&!a.confirmed&&!a.reconfirm&&a.attachment&&!a.reader?.block&&
+ ['1920 Bank / firmakort (debet)','2400 Leverandørgjeld (ubetalt)','1900 Kontanter'].includes(a.pay)
+}
+function exportLines(a){
+ if(manualAllocation(a))return a.review.allocation.lines
+ return grossReview(a)?[['Debet',a.review.expenseAccount+' Kostnad uten MVA-fradrag',a.cents],['Kredit',a.pay,a.cents]]:a.lines
+}
 function entryBlock(a,c,review=true){
  if(a.reconfirm)return 'MVA-status er endret. Åpne posten og bekreft på nytt.'
  if(!a.sales&&!a.attachment)return 'Bilag mangler. Postering holdes tilbake.'
+ if(manualAllocation(a))return ''
+ if(a.pay==='Privat utlegg'&&!a.sales)return a.payer?'Regnskapsfører må kontrollere utlegget.':'Oppgi hvem som la ut.'
+ if(grossReview(a))return canGross(a)?'':'Kontroller bilaget på nytt.'
  if(a.reader?.block||matchBook(a.note,c).some(t=>t[6]==='!'))return 'Avklar vilkårene før kontering.'
  if(a.confirmed&&(c.registered!=='Ja'||c.org!=='demo'&&!c.since||c.since&&a.date<c.since))return 'MVA må vurderes på nytt for bilagsdatoen.'
  if(a.rate!=='0'&&!a.confirmed)return 'Avklar MVA før kontering.'
+ if(!a.lines.length||a.lines.some(l=>!/^\d{4} /.test(l[1])))return 'Regnskapsfører må velge konto.'
  if(review&&protectedMode&&!approved(a))return 'Krever godkjenning fra en annen bruker.'
  return ''
 }
@@ -158,7 +238,10 @@ async function updateFirm(c){
    for(const item of rows)if(item.org===c.org&&item.confirmed)item.reconfirm=true
  }
  books[c.org].firm=c
- for(const item of [...rows,...wages,...books[c.org].forms])if(item.org===c.org)delete item.review
+ for(const item of [...rows,...wages,...books[c.org].forms])if(item.org===c.org){
+   if(item.review&&rows.includes(item))item.history=[...(item.history||[]),{...item.review,note:item.note,party:item.party,question:item.question,cents:item.cents}]
+   delete item.review
+ }
 }
 async function saveItem(store,item){
  let body=item
@@ -172,6 +255,7 @@ async function saveItem(store,item){
  }
  const result=await change(item.org,{op:'save',store,id:item.id,item:body})
  delete item.review
+ if(result.history)item.history=result.history
  Object.assign(item,{author:result.author,changed:result.changed,contributors:result.contributors})
 }
 async function serverStore(store,fn){
@@ -188,21 +272,36 @@ function addReview(el,store,item,blocks){
    const reason=document.createElement('p');reason.textContent=blocks.join(' ');message.append(reason)
  }
  if(!protectedMode)return
- const label=document.createElement('b');label.textContent=reviewLabel(item)+(!item.review?' · '+(pay?'Eier eller lønnsansvarlig':'Eier eller regnskapsfører'):'');message.append(label)
+ const label=document.createElement('b');label.textContent=reviewLabel(item)+(!item.review?' · '+(pay?'Eier eller lønnsansvarlig':blocks.length?'Regnskapsfører må vurdere eller returnere':'Eier eller regnskapsfører'):'');message.append(label)
+ if(store==='entries'&&approved(item)&&!blocks.length)return
  if(item.contributors.includes(identity.user)||!(role==='eier'||role===(pay?'lonn':'regnskap')))return
  const open=document.createElement('button');open.textContent='Kontroller utkast';open.className='mint';message.append(open)
  open.onclick=()=>{
    const data=store==='forms'?formText(item):store==='wages'?
     [item.a.emp,item.a.day,item.a.memo,item.a.kind,'Sone og pensjon '+item.profile,'AGA '+item.a.aga+' % · Feriepenger '+item.a.holiday+' %',item.a.exception,...Object.entries(item.values).map(([k,n])=>k+' '+money(n))].join('\n'):
-    [item.party,item.date,item.reference,item.note,item.supplierOrg,item.customer,item.delivery,item.place,item.due,item.pay,money(item.cents),'MVA '+item.rate+' %',...item.lines.map(([d,k,n])=>d+' '+k+' '+money(n)),...checks(item,mine(),current)].join('\n')
+    [item.party,item.date,item.reference,item.note,item.question,item.payer,item.supplierOrg,item.customer,item.delivery,item.place,item.due,item.pay,money(item.cents),'MVA '+item.rate+' %',...item.lines.map(([d,k,n])=>d+' '+k+' '+money(n)),...checks(item,mine(),current)].join('\n')
    modal('Kontroller utkast','<b>'+esc(current.firm)+'</b><pre>'+esc(data)+'</pre><p>'+esc(blocks.join(' '))+'</p><label>Merknad<textarea id=reviewNote maxlength=500></textarea></label><label class=row><input type=checkbox id=verified>Jeg har kontrollert grunnlag og dokumentasjon.</label><div class=row><button class=mint id=approve>Godkjenn</button><button id=reject>Send tilbake</button></div>')
+   const allowGross=store==='entries'&&role==='regnskap'&&canGross(item)&&!!blocks.length
    $('approve').disabled=!!blocks.length
+   if(allowGross){
+     $('reviewNote').parentNode.insertAdjacentHTML('beforebegin','<label>Kostnadskonto uten MVA-fradrag<input id=expenseAccount maxlength=4 inputmode=numeric placeholder="Fire sifre"></label><small>Hele beløpet føres mot valgt kostnadskonto. Begrunn vurderingen i merknaden.</small>')
+     $('expenseAccount').oninput=()=>{$('approve').disabled=!/^[4-7][0-9]{3}$/.test($('expenseAccount').value)}
+     $('approve').textContent='Godkjenn uten MVA-fradrag'
+   }
+   const canSplit=store==='entries'&&role==='regnskap'&&!item.sales&&item.attachment&&!item.reconfirm&&
+     (!item.reader?.block||item.reader.splitRates?.length>1)&&
+     (/^(1920|2400|1900) /.test(item.pay)||item.pay==='Privat utlegg'&&item.payer)
+   const getAllocation=canSplit?allocationForm(item,!!blocks.length):()=>({})
    const decide=async decision=>{
      if(!$('verified').checked)return alert('Bekreft kontrollen først.')
      const comment=$('reviewNote').value.trim()
+     const allocation=decision==='approved'?getAllocation():{}
+     const expenseAccount=!allocation.parts&&allowGross&&decision==='approved'?$('expenseAccount').value:''
+     if((allocation.parts||expenseAccount||item.question?.trim())&&!comment)return alert('Skriv en begrunnelse eller svar på spørsmålet.')
      if(decision==='returned'&&!comment)return alert('Skriv hva som må rettes.')
      try{
-       const r=await change(item.org,{op:'review',id:item.id,store,decision,comment,confirm:true})
+       const r=await change(item.org,{op:'review',id:item.id,store,decision,comment,expenseAccount,...allocation,confirm:true})
+       if(r.history)item.history=r.history
        item.review=r.review;panel.close()
        if(store==='forms')hub();else if(pay)wagePage();else archive()
      }catch{}

@@ -214,3 +214,29 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 #kept{width:20px;height:20px;margin-right:6px}
 .keySettings h3{display:flex;align-items:center;gap:9px}
 #keyLogin svg,.keySettings svg{width:24px;height:24px}
+
+#moreNav{display:none}
+#contextPrompt,#destination{display:block;background:#e6f5ee;color:#115344;padding:12px 14px;border-radius:12px;overflow-wrap:anywhere}
+#vatHelp{display:block;color:#425f56;line-height:1.5}
+#vatHelp:empty{display:none}
+.item .stage{display:inline-block;border-radius:8px;padding:4px 8px;background:#e3f1fc;color:#164968;font-size:12px}
+.item .stage.done{background:#dbf6e9;color:#09553c}
+.item .stage.expert,.item .stage.waiting{background:#fff0dd;color:#813e0b}
+.item .reply{white-space:pre-wrap;background:#f2f6f4;padding:12px;border-radius:10px;overflow-wrap:anywhere}
+@media(max-width:820px){
+ nav:has(button:first-child:not([hidden])) #moreNav{display:flex;order:2}
+ nav:has(button:first-child:not([hidden])):not(.expanded) button:nth-child(n+3):not(#moreNav){display:none}
+ nav.expanded{flex-wrap:wrap;box-shadow:0 -10px 32px #13392b20}
+ nav.expanded button:nth-child(n+3):not(#moreNav){order:-1;flex:1 0 23%;background:#edf7f2;color:#115344}
+ nav.expanded button:nth-child(-n+2),nav.expanded #moreNav{flex:1 0 31%}
+ nav button{font-size:12px;min-height:54px}
+}
+#searchrow select{padding-block:0;line-height:normal}
+#preview details.ledger{min-height:0}
+#preview details.ledger summary{font-weight:700;cursor:pointer}
+#preview details.ledger[open] summary{margin-bottom:12px}
+.allocation{margin:14px 0;padding:12px;background:#edf7f2;border-radius:14px}
+.allocation fieldset{margin:12px 0;padding:12px;min-width:0;border:1px solid #a5cbbd;border-radius:10px}
+.allocation legend,#remaining{font-weight:700;color:#105545}
+.allocation .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.allocation input:not([type=checkbox]),.allocation select{width:100%;min-width:0;height:44px;padding:0 6px}

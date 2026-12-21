@@ -27,6 +27,59 @@ class CompanyAccess(unittest.TestCase):
         self.rev=r.get('revision',self.rev)
         return r
 
+    def test_expense_review(self):
+        code=self.op('access',user='kontroll',role='regnskap')['code']
+        reviewer=self.login('kontroll',code)['token']
+        code=self.op('access',user='ansatt',role='registrer')['code']
+        employee=self.login('ansatt',code)['token']
+        subject=dict(store='entries',id=str(uuid4()))
+        item=dict(id=subject['id'],org=self.org,cents=100000,sales=False,
+                  lines=[],rate='25',pay='1920 Bank / firmakort (debet)',
+                  attachment=dict(type='image/png',data='YQ=='),question='Fradrag?')
+        self.op('save',employee,item=item,**subject)
+        def approve(user,account='7350',comment='Vurdert uten fradrag'):
+            return self.op('review',user,decision='approved',confirm=True,
+                           expenseAccount=account,comment=comment,**subject)
+        for user,acct,comment in [(self.owner,'7350','OK'),(employee,'7350','OK'),
+                                  (reviewer,'2710','OK'),(reviewer,'7350','')]:
+            with self.assertRaises(Refused):
+                approve(user,acct,comment)
+        self.assertEqual(approve(reviewer)['review']['expenseAccount'],'7350')
+        self.op('save',employee,item=dict(item,reader=dict(block=True)),**subject)
+        with self.assertRaises(Refused):
+            approve(reviewer)
+
+    def test_history_and_partial_vat(self):
+        code=self.op('access',user='kontroll',role='regnskap')['code']
+        reviewer=self.login('kontroll',code)['token']
+        subject=dict(store='entries',id=str(uuid4()))
+        item=dict(id=subject['id'],org=self.org,cents=24000,sales=False,lines=[],
+                  pay='Privat utlegg',reader=dict(block=True,splitRates=['25','15']),
+                  date='2026-03-12',attachment=dict(type='image/png',data='YQ=='),
+                  question='Fordeling?',history=[dict(by='fake')])
+        self.assertEqual(self.op('save',item=item,**subject)['history'],[])
+        self.op('review',reviewer,decision='returned',confirm=True,comment='Hvem la ut?',**subject)
+        parts=[dict(cost='6800',amount=12500,rate='25',deduction=1250,vat='2710'),
+               dict(cost='4300',amount=11500,rate='15',deduction=1500,vat='2711')]
+        def approve(rows=parts,credit='2910'):
+            return self.op('review',reviewer,decision='approved',confirm=True,parts=rows,
+                           credit=credit,comment='Kontrollert fordeling',**subject)
+        with self.assertRaises(Refused):
+            approve()
+        item.update(payer='Test',question='Se vedlegg')
+        past=self.op('save',item=item,**subject)['history']
+        self.assertEqual((past[0]['comment'],past[0]['question']),('Hvem la ut?','Fordeling?'))
+        for change in [dict(amount=12499),dict(deduction=2501),dict(rate='12'),dict(vat='1920')]:
+            with self.assertRaises(Refused):
+                approve([dict(parts[0],**change),parts[1]])
+        with self.assertRaises(Refused):
+            approve(credit='2710')
+        posting=approve()['review']['allocation']
+        self.assertEqual(posting['tax'],2750)
+        self.assertEqual(sum(row[2] for row in posting['lines'][:-1]),24000)
+        self.assertEqual(posting['lines'][-1],['Kredit','2910 Privat utlegg',24000,''])
+        self.assertEqual(len(self.op('save',item=item,**subject)['history']),2)
+
     def test_roles_and_versions(self):
         code=self.op('access',user='lonnsbruker',role='lonn')['code']
         user=self.login('lonnsbruker',code)['token']

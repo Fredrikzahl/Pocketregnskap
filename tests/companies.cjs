@@ -17,5 +17,5 @@ let dl=p.waitForEvent('download');await p.click('#exportBtn');await p.click('#co
 assert.deepEqual(Buffer.from(z['Les meg.txt']).toString().match(/Vendor\d/g),['Vendor'+i])
 assert.equal(Buffer.from(z[Object.keys(z).find(x=>x.startsWith('bilag/'))]).toString(),'test'+i)
 }
-await p.reload();await p.waitForSelector('#save:enabled');await p.setViewportSize({width:360,height:780});await p.click('nav button:nth-child(4)');assert.equal(await p.locator('article').count(),5);assert.equal(await p.evaluate(()=>document.body.scrollWidth),360);console.log(await p.innerText('#slots'))
+await p.reload();await p.waitForSelector('#save:enabled');await p.setViewportSize({width:360,height:780});if(await p.isVisible('#moreNav'))await p.click('#moreNav');await p.click('nav button:nth-child(4)');assert.equal(await p.locator('article').count(),5);assert.equal(await p.evaluate(()=>document.body.scrollWidth),360);console.log(await p.innerText('#slots'))
 }finally{await b.close()}})()

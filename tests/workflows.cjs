@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright'),assert=require('node:assert'),fs=r
 let wk=process.argv.includes('wk'),b=await(wk?webkit.launch({executablePath:process.env.WEBKIT_PATH}):chromium.launch({executablePath:process.env.CHROMIUM_PATH}))
 try{let p=await b.newPage({locale:'nb-NO',viewport:{width:390,height:844}});let errors=[]
 p.setDefaultTimeout(7500);p.on('pageerror',e=>{errors.push(e);console.log('ERROR',e)});p.on('dialog',d=>{console.log(d.message());d.type()==='beforeunload'?d.accept():d.dismiss()})
-let click=s=>p.click(s),fill=(k,t)=>p.fill('#entry [name='+k+']',t),nav=i=>click('nav button:nth-child('+i+')')
+let click=s=>p.click(s),fill=(k,t)=>p.fill('#entry [name='+k+']',t),nav=async i=>{if(i>2&&await p.isVisible('#moreNav'))await click('#moreNav');await click('nav button:nth-child('+i+')')}
 await p.goto(process.env.POCKET_TEST_URL)
 await p.check('#acceptTerms');await p.click('#makeProfile');await p.waitForSelector('#save:enabled')
 await click('#example');await p.waitForFunction(()=>!runningScan,null,{timeout:45000});await click('#view');await p.waitForFunction(()=>document.querySelector('#panel img')?.naturalWidth>0);await click('#closePanel')

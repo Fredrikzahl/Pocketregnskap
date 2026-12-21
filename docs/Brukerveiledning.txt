@@ -36,3 +36,6 @@ https://skatteetaten.github.io/api-dokumentasjon/anvendelsesomraader/mvamelding
 Tipsbibliotek
 Åpne Tips. Velg dokument, tema eller søkeord. 48 selvstendig formulerte råd dekker identifiserte temaer fra fem skannede utdrag av Skattekutt for gründere. Henvisningene gjelder rekkefølgen i hver PDF. Rådene er kontrollspørsmål og eksempler, ikke en fullstendig gjengivelse, juridisk godkjenning eller garanti for fradrag. Skanningene er til dels utydelige. Bokas satser er ikke fasit for 2026.
 Velg «Ta opp med regnskapsfører» i tipsbiblioteket eller direkte i relevante boktips på et bilag eller lønnsutkast for å inkludere et spørsmål. Listen kan hentes separat eller i neste regnskapspakke. Fjern haken når et spørsmål er avklart. Fireukersplanen, datoen og fritekstnotatene lagres per selskap lokalt. Ingen påminnelse sendes. Treff i bilag og lønn styres av nøkkelord, så kontroller både manglende og utilsiktede treff. Ved endringer i regelverket må tipsene revideres manuelt.
+
+FRISTER
+Trykk Vis kalender på forsiden. Legg inn egne frister med + Frist, eller åpne en oppgave for å justere dato og bekrefte at den er utført. Gul er åpen, rød er forfalt eller inntil tre dager unna, og grønn er manuelt bekreftet. Kun testdata. Ingen synkronisering med Altinn. Se Start-her.txt for rapporteringsvalg og avgrensninger.

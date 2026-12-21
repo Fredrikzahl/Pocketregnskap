@@ -59,9 +59,9 @@ function hub(){
    list.append(el)
  }
 }
-function editFiling(t,old){
+function editFiling(t,old,period=''){
  const org=current.org
- const data=old||{period:'',responsible:identity?.user||'',fields:[]}
+ const data=old||{period,responsible:identity?.user||'',fields:[]}
  const mismatch=t.legal&&['AS','ENK'].includes(current.legal)&&current.legal!==t.legal
  const form=document.createElement('form')
  form.id='filing';form.className='card'

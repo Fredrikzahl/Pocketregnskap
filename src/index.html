@@ -57,6 +57,7 @@
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Oppfølging</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button><button>@[files]Maler</button><button id=moreNav aria-expanded=false>@[menu]Mer</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
+<div id="deadlines" class="card" hidden aria-label="Fristkalender"></div>
 <section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active>@[receipt-text]Kvittering</button><button type=button>@[file-text]Fakturagrunnlag</button></div>
@@ -174,6 +175,8 @@
 <details><summary>Skatt, MVA og rapportering</summary>
 <div class=pair><label>Regnskapsår<input name=year value=2026 pattern="[0-9]{4}"></label><label>MVA fra dato<input name=since type=date></label></div>
 <label>Rapportering<select name=term><option>Avklares</option><option>Annenhver måned</option><option>Årlig</option><option>Annen termin</option><option>Ingen</option></select></label>
+<label>Vis frister fra<input type=date name=calendarStart></label>
+<label>A-melding hver måned<select name=monthlyReport><option value="">Ikke valgt</option><option>Ja</option><option>Nei</option></select></label>
 <label>Ansvarlig for Altinn og fullmakter<input name=alt></label>
 <label>Skattemessig resultat før fremført underskudd (kr)<input name=profit inputmode=decimal></label>
 <label>Bekreftet underskudd til fremføring (kr)<input name=loss inputmode=decimal></label>

@@ -207,7 +207,14 @@ function loadSecure(){
  window.addEventListener('pageshow',e=>{if(e.persisted)logout()})
  async function heartbeat(){
    if(leaving||document.hidden)return
-   try{await api({op:'ping',active:Date.now()-lastActivity<60000})}catch{if(!leaving)logout()}
+   try{
+     const org=current.org,book=books[org]
+     const latest=await api({op:'ping',org,revision:book?.revision,active:Date.now()-lastActivity<60000})
+     if(book&&latest.deadlines&&latest.revision>book.revision){
+       book.deadlines=latest.deadlines
+       if(current.org===org&&!$('deadlines').hidden)renderCalendar()
+     }
+   }catch{if(!leaving)logout()}
  }
  setInterval(heartbeat,60000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastActivity>=900000)logout();else heartbeat()})

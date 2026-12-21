@@ -173,6 +173,10 @@ def invalidate(book):
             item.pop('review',None)
 
 
+def visible_deadlines(book, role):
+    return {k:v for k,v in book.get('deadlines',{}).items() if allowed(role,'forms',v)}
+
+
 def read_book(book, role):
     firm = dict(book['firm'])
     if role not in ('eier','lonn'):
@@ -181,7 +185,7 @@ def read_book(book, role):
     if role not in ('eier','regnskap'):
         for key in ['profit','loss','prepaid','bank','to','system']:
             firm.pop(key,None)
-    data = dict(firm=firm, revision=book['revision'], role=role,
+    data = dict(firm=firm, deadlines=visible_deadlines(book,role), revision=book['revision'], role=role,
                 plan=book['plan'] if role in ('eier','regnskap') else {})
     for store in STORES:
         data[store] = [a for a in book[store].values() if allowed(role,store,a)]
@@ -299,6 +303,11 @@ class Vault:
         if op=='ping':
             if d.get('active') is True:
                 self.sessions[token]=(user,t+900)
+            book=books.get(d.get('org'))
+            if book and book['revision']!=d.get('revision'):
+                role='eier' if users[user]['owner'] else book['members'].get(user)
+                require(role)
+                return dict(deadlines=visible_deadlines(book,role),revision=book['revision'])
             return {}
         self.sessions[token]=(user,t+900)
         acc=users[user]
@@ -365,6 +374,26 @@ class Vault:
             if grant=='fjern' and 'invite' in users[name] and all(name not in b['members'] for b in books.values()):
                 del users[name]
             event(book,user,'Tilgang · '+name+' · '+grant)
+        elif op=='deadline':
+            kind=d['kind']
+            require(kind in FORM_IDS and allowed(role,'forms',dict(kind=kind)))
+            key=d['key']
+            require(re.fullmatch(kind+r'/[0-9a-z-]{1,48}',key))
+            day=d['day']
+            require(re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}',day))
+            try:
+                datetime.fromisoformat(day)
+            except ValueError:
+                raise Refused('Kontroller datoen.')
+            records=book.setdefault('deadlines',{})
+            if d.get('reset') is True:
+                records.pop(key,None)
+            else:
+                period=d['period'].strip()
+                require(0<len(period)<=60 and type(d['done']) is bool)
+                records[key]=dict(kind=kind,period=period,day=day,done=d['done'],by=user,at=now())
+            event(book,user,'Frist tilbakestilt' if d.get('reset') else 'Frist utført' if d['done'] else 'Åpen frist',id=key,day=day)
+            result['deadlines']=visible_deadlines(book,role)
         elif op=='plan':
             require(role in ('eier','regnskap') and isinstance(d['item'],dict))
             book['plan']=d['item']
@@ -463,6 +492,7 @@ class Vault:
                     all(i['org']==org for s in STORES for i in saved[s].values()),'Kopien tilhører et annet selskap.')
             if book['revision']:
                 atomic(self.path.with_name('for-gjenoppretting.bin'),self.path.read_bytes())
+            book['deadlines']=saved.get('deadlines',{})
             for k in (*STORES,'firm','plan'):
                 book[k]=saved[k]
             if not book['revision']:
@@ -472,7 +502,7 @@ class Vault:
             self.sessions={k:v for k,v in self.sessions.items() if k==token}
         else:
             raise Refused('Ukjent handling.')
-        if op in ('save','plan','firm','restore'):
+        if op in ('save','plan','firm','restore','deadline'):
             require(len(encode(book))<100_000_000,
                     'Lokal kapasitetsgrense nådd. Last ned sikkerhetskopi før du fortsetter.')
         book['revision']+=1

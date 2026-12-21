@@ -27,6 +27,23 @@ class CompanyAccess(unittest.TestCase):
         self.rev=r.get('revision',self.rev)
         return r
 
+    def test_deadline_access(self):
+        code=self.op('access',user='kontroll',role='regnskap')['code']
+        reviewer=self.login('kontroll',code)['token']
+        item=dict(kind='mva',key='mva/2026-10',day='2026-12-10',period='2026 / 5',done=True)
+        self.op('deadline',reviewer,**item)
+        pay=dict(kind='amelding',key='amelding/2026-11',day='2026-12-07',period='2026-11',done=False)
+        with self.assertRaises(Refused):
+            self.op('deadline',reviewer,**pay)
+        with self.assertRaises(Refused):
+            self.op('deadline',reviewer,**dict(item,day='2026-02-30'))
+        self.op('deadline',**pay)
+        visible=self.v.call(dict(op='ping',org=self.org,revision=0),reviewer)['deadlines']
+        self.assertEqual(list(visible),[item['key']])
+        self.assertEqual(visible[item['key']]['by'],'kontroll')
+        self.assertEqual(len(self.login('eier')['books'][0]['deadlines']),2)
+        self.assertFalse(self.op('deadline',reviewer,reset=True,**item)['deadlines'])
+
     def test_expense_review(self):
         code=self.op('access',user='kontroll',role='regnskap')['code']
         reviewer=self.login('kontroll',code)['token']

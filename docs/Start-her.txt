@@ -54,3 +54,16 @@ AVGRENSNINGER
 Lokalt lagres data i ~/.pocketregnskap, med krypteringsnøkkel på samme maskin. Sju roterende filer tar vare på tilstanden før dagens første endring. En ekstra kopi tas før overskriving ved gjenoppretting. Dette beskytter ikke mot tap av hele maskinen. Hold separat kopi. Oppbevar både maskin og kopier sikkert. Bruk diskkryptering og skjermlås. Testutgaven leser alle tillatte data inn i minnet og har en grense på omtrent 100 MB per selskap inkludert kodede vedlegg.
 
 Før reell bruk må hvert selskap avklare behandlingsansvar, informasjon til berørte, rettslig grunnlag, tilgang, sletting og lagring av sikkerhetskopier, hendelsesrutiner og nødvendige avtaler. Logg og eldre kopier kan inneholde opplysninger etter sletting av et utkast. Få en uavhengig sikkerhetsvurdering. Oppbevar originaler, hovedbok og pliktig dokumentasjon i ordinært regnskaps- og lønnssystem.
+
+FRISTER PÅ FORSIDEN
+Velg selskap og trykk Vis kalender. Velg en dato for å se oppgaver, eller trykk Alle forfalte for tidligere frister. Velg + Frist for å legge inn en oppgave manuelt fra de ti malene, for eksempel ved en registerendring. Velg riktig periode og unngå personopplysninger. Åpne en oppgave for å endre dato, gå til grunnlaget, bekrefte utførelse eller gjenåpne den.
+
+Gul betyr åpen, rød betyr tre kalenderdager eller mindre igjen, inkludert forfalt. Grønn betyr at en bruker har bekreftet utførelse. Kontroller kvittering i mottakers system først. Betaling, godkjenning av utkast og innsending er separate handlinger. Appen mottar ikke status fra Altinn.
+
+På firmakortet under Skatt, MVA og rapportering velger du startdato for frister, MVA-termin og om selskapet leverer månedlig a-melding. Kalenderen viser standarddatoer for 2026 og 2027 ved kalenderår. AS får aksjonærregisteroppgave, skattemelding og årsregnskap (seneste ordinære dato). ENK får skattemelding. Årlig MVA gjelder små virksomheter med innvilget årstermin, ikke primærnæring. Avvikende regnskapsår, betalingsfrister, særordninger og utsettelser må følges opp særskilt. Kontroller pliktene i mottakersystemet og tilpass datoene. Startdatoen filtrerer bort tidligere standardfrister. Endring av termin, selskapsform og rapporteringsvalg kan skjule frister.
+
+Eier ser alle frister. Lønnsansvarlig ser a-melding og inntektsmelding på lønnssiden. Regnskapsfører ser øvrige frister. Registrerer har ikke tilgang til fristene. På lokal server hentes status for aktivt selskap omtrent hvert minutt mens siden er synlig. Ved versjonskonflikt, logg inn igjen før lagring.
+
+Kontroller datoer hos Skatteetaten og Brønnøysundregistrene.
+https://www.skatteetaten.no/bedrift-og-organisasjon/starte-og-drive/frister-gebyrer-og-tilleggsskatt/frister-og-oppgaver/
+https://www.brreg.no/innsending-av-arsregnskap/

@@ -241,6 +241,38 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 .allocation legend,#remaining{font-weight:700;color:#105545}
 .allocation .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .allocation input:not([type=checkbox]),.allocation select{width:100%;min-width:0;height:44px;padding:0 6px}
+#deadlines{padding:16px 20px;margin:10px 0 18px}
+.calTop,.calLegend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.calTop h2,.calTop b{margin:0 auto 0 0;overflow-wrap:anywhere}
+.calTop h2{font-size:19px}
+.calTop h2 small{font-size:14px;font-weight:500}
+.calLegend{font-size:13px;color:#37514c;margin:7px 0 12px}
+.calLegend button{padding:4px 8px;font-size:13px;color:#96291f}
+#deadlines .red{--dot:#c03630;--bg:#fff1ee;--fg:#932a20}
+#deadlines .yellow{--dot:#e2a20d;--bg:#fff7d9;--fg:#765300}
+#deadlines .green{--dot:#188451;--bg:#e3f6ea;--fg:#14603b}
+.calDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot)}
+#calList,.calLayout{display:grid;gap:10px;align-content:start;min-width:0}
+.calLayout{grid-template-columns:1fr 1fr;gap:20px;margin:12px 0}
+.calLayout>div{min-width:0}
+.calStrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+#calList .calTask{display:grid;text-align:left;justify-content:stretch;gap:3px;background:var(--bg);border:0;border-left:4px solid var(--dot);color:var(--fg);padding:10px 14px;overflow-wrap:anywhere;white-space:normal}
+.calTask span,.calTask small{font-size:13px;color:inherit}
+.calTask b{color:#183935;font-size:15px}
+#calGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;margin-top:8px}
+#calGrid button{display:block;padding:4px 0;border:none;min-width:0;height:43px}
+#calGrid span{display:flex;justify-content:center;gap:2px;height:8px}
+#calGrid button[aria-current=date]{box-shadow:inset 0 0 0 2px var(--g)}
+#calGrid button[aria-pressed=true]{background:var(--g);color:white}
+#calForm{display:grid;gap:12px;margin:12px 0}
+@media(max-width:720px){
+ #deadlines{padding:12px}
+ .calTop h2{width:100%}
+ .calLayout,.calStrip{grid-template-columns:1fr}
+ .calStrip .calTask:nth-child(n+2){display:none!important}
+ .calTop button{padding:8px;min-height:42px}
+ .calLegend{gap:5px;font-size:12px}
+}
 </style>
 <div id="onboarding">
   <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
@@ -299,6 +331,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active><svg aria-hidden="true"    class="lucide lucide-circle-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <circle cx="12" cy="12" r="10" />   <path d="M8 12h8" />   <path d="M12 8v8" /> </svg> Registrer</button><button><svg aria-hidden="true"    class="lucide lucide-archive"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="20" height="5" x="2" y="3" rx="1" />   <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />   <path d="M10 12h4" /> </svg> Oppfølging</button><button><svg aria-hidden="true"    class="lucide lucide-book-open"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 5v16" />   <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> Tips</button><button><svg aria-hidden="true"    class="lucide lucide-building-2"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M10 12h4" />   <path d="M10 8h4" />   <path d="M14 21v-3a2 2 0 0 0-4 0v3" />   <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />   <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /> </svg> Firma</button><button><svg aria-hidden="true"    class="lucide lucide-wallet"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />   <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg> Lønn</button><button><svg aria-hidden="true"    class="lucide lucide-files"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />   <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />   <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /> </svg> Maler</button><button id=moreNav aria-expanded=false><svg aria-hidden="true"    class="lucide lucide-menu"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M4 5h16" />   <path d="M4 12h16" />   <path d="M4 19h16" /> </svg> Mer</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk"><svg aria-hidden="true"    class="lucide lucide-x"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M18 6 6 18" />   <path d="m6 6 12 12" /> </svg> </button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
+<div id="deadlines" class="card" hidden aria-label="Fristkalender"></div>
 <section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden><svg aria-hidden="true"    class="lucide lucide-rotate-ccw"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />   <path d="M3 3v5h5" /> </svg> Tøm skjema</button><button id=example hidden><svg aria-hidden="true"    class="lucide lucide-sparkles"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />   <path d="M20 2v4" />   <path d="M22 4h-4" />   <circle cx="4" cy="20" r="2" /> </svg> Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active><svg aria-hidden="true"    class="lucide lucide-receipt-text"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M13 16H8" />   <path d="M14 8H8" />   <path d="M16 12H8" />   <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /> </svg> Kvittering</button><button type=button><svg aria-hidden="true"    class="lucide lucide-file-text"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />   <path d="M14 2v5a1 1 0 0 0 1 1h5" />   <path d="M10 9H8" />   <path d="M16 13H8" />   <path d="M16 17H8" /> </svg> Fakturagrunnlag</button></div>
@@ -416,6 +449,8 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <details><summary>Skatt, MVA og rapportering</summary>
 <div class=pair><label>Regnskapsår<input name=year value=2026 pattern="[0-9]{4}"></label><label>MVA fra dato<input name=since type=date></label></div>
 <label>Rapportering<select name=term><option>Avklares</option><option>Annenhver måned</option><option>Årlig</option><option>Annen termin</option><option>Ingen</option></select></label>
+<label>Vis frister fra<input type=date name=calendarStart></label>
+<label>A-melding hver måned<select name=monthlyReport><option value="">Ikke valgt</option><option>Ja</option><option>Nei</option></select></label>
 <label>Ansvarlig for Altinn og fullmakter<input name=alt></label>
 <label>Skattemessig resultat før fremført underskudd (kr)<input name=profit inputmode=decimal></label>
 <label>Bekreftet underskudd til fremføring (kr)<input name=loss inputmode=decimal></label>
@@ -447,7 +482,7 @@ function tip(i,warning=false){
 let [title,msg,src]=typeof i==='number'?guide[i]:i,url=src==='satser'?'https://www.skatteetaten.no/satser/merverdiavgift/':src==='faktura'?'https://info.altinn.no/starte-og-drive/regnskap-og-revisjon/regnskap/faktura-salgsdokumentasjon/':'https://www.skatteetaten.no/rettskilder/type/handboker/merverdiavgiftshandboken/gjeldende/M-8/M-'+src+'/'
 return '<div class="tip '+(warning?'warn':'')+'"><h3>'+(warning?'<svg aria-hidden="true"    class="lucide lucide-triangle-alert"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />   <path d="M12 9v4" />   <path d="M12 17h.01" /> </svg> ':'<svg aria-hidden="true"    class="lucide lucide-lightbulb"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />   <path d="M9 18h6" />   <path d="M10 22h4" /> </svg> ')+esc(title)+'</h3>'+esc(msg)+(src?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+(src==='faktura'?'Altinn · Faktura':'Skatteetaten · '+(src==='satser'?'MVA-satser':'§ '+src))+' ↗</a>':'')+'</div>'}
 $('rules').innerHTML=guide.map((_,i)=>tip(i)).join('')
-let db,companies=[{firm:'Demofirma AS',org:'demo',registered:'Ja'}],current=companies[0],rows=[],editing='',sales=false,attachment=null,ready=false
+let db,companies=[{firm:'Demofirma AS',org:'demo',registered:'Ja',calendarStart:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'}).slice(0,7)+'-01'}],current=companies[0],rows=[],editing='',sales=false,attachment=null,ready=false
 function dbop(store,fn){if(protectedMode)return serverStore(store,fn);return new Promise((resolve,reject)=>{let tx=db.transaction(store,'readwrite'),r=fn(tx.objectStore(store));tx.oncomplete=()=>resolve(r.result);tx.onabort=()=>reject(tx.error)})}
 // A single browser-local profile. This is a UI acceptance record, not authentication.
 const profileKey='pocket-local-profile-v1'
@@ -630,7 +665,7 @@ const asNum=t=>String(t??'').trim().replace(/\s/g,'').replace(',','.')
 function cash(t){let z=asNum(t);return /^-?\d{1,10}(\.\d{1,2})?$/.test(z)?Math.round(+z*100):null}
 const orgValid=n=>/^\d{9}$/.test(n)&&n!=='000000000'&&[3,2,7,6,5,4,3,2,1].reduce((t,k,i)=>t+k*Number(n[i]),0)%11===0
 function openFirm(c){
- profile.reset();oldOrg=c?.org||'';loadingOrg++;$('brmsg').textContent=''
+ profile.reset();P.calendarStart.value=osloDate();oldOrg=c?.org||'';loadingOrg++;$('brmsg').textContent=''
  if(c)for(let el of profile.querySelectorAll('[name]'))if(c[el.name]!=null)el.value=c[el.name]
  P.org.readOnly=!!c;$('dialog').showModal();$('dialog').scrollTop=0
 }
@@ -1228,7 +1263,7 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
 function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
@@ -1846,7 +1881,14 @@ function loadSecure(){
  window.addEventListener('pageshow',e=>{if(e.persisted)logout()})
  async function heartbeat(){
    if(leaving||document.hidden)return
-   try{await api({op:'ping',active:Date.now()-lastActivity<60000})}catch{if(!leaving)logout()}
+   try{
+     const org=current.org,book=books[org]
+     const latest=await api({op:'ping',org,revision:book?.revision,active:Date.now()-lastActivity<60000})
+     if(book&&latest.deadlines&&latest.revision>book.revision){
+       book.deadlines=latest.deadlines
+       if(current.org===org&&!$('deadlines').hidden)renderCalendar()
+     }
+   }catch{if(!leaving)logout()}
  }
  setInterval(heartbeat,60000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastActivity>=900000)logout();else heartbeat()})
@@ -2081,9 +2123,9 @@ function hub(){
    list.append(el)
  }
 }
-function editFiling(t,old){
+function editFiling(t,old,period=''){
  const org=current.org
- const data=old||{period:'',responsible:identity?.user||'',fields:[]}
+ const data=old||{period,responsible:identity?.user||'',fields:[]}
  const mismatch=t.legal&&['AS','ENK'].includes(current.legal)&&current.legal!==t.legal
  const form=document.createElement('form')
  form.id='filing';form.className='card'
@@ -2110,6 +2152,170 @@ function editFiling(t,old){
    }catch{form.querySelector('.primary').disabled=false}
  }
 }
+
+// Calendar dates are Oslo civil days. UTC arithmetic avoids DST off-by-one errors.
+const osloDate=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'})
+const civil=(y,m,d)=>new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10)
+const dayLabel=(day,options)=>new Date(day+'T12:00Z').toLocaleDateString('nb-NO',{timeZone:'UTC',...options})
+const officialCalendar='https://www.skatteetaten.no/bedrift-og-organisasjon/starte-og-drive/frister-gebyrer-og-tilleggsskatt/frister-og-oppgaver/'
+const schedule={
+ 2026:{am:[5,5,5,7,5,5,6,5,7,5,5,7],vat:[10,10,10,31,12,10],tax:'06-01',shares:'01-31'},
+ 2027:{am:[5,5,5,6,5,7,5,5,6,5,5,6],vat:[10,12,10,31,11,10],tax:'05-31',shares:'01-31'}
+}
+function canTrack(kind,role){
+ return role==='eier'||role===(['amelding','inntekt'].includes(kind)?'lonn':'regnskap')
+}
+function calendarRows(c,role,saved,today){
+ const demo=c.org==='demo', legal=demo?'AS':c.legal, term=demo?'Annenhver måned':c.term
+ const from=c.calendarStart||'2026-01-01'
+ const items=new Map()
+ function add(kind,day,period,key){
+   if(day>=from&&canTrack(kind,role))items.set(kind+'/'+key,{kind,day,period,automatic:true})
+ }
+ for(const [year,dates] of Object.entries(schedule)){
+   const y=Number(year),prior=String(y-1)
+   if(demo||c.monthlyReport==='Ja'){
+     dates.am.forEach((d,i)=>{
+       const period=civil(y,i,1).slice(0,7)
+       add('amelding',civil(y,i+1,d),period,period)
+     })
+   }
+   if(c.registered==='Ja'){
+     if(term==='Annenhver måned')dates.vat.forEach((d,i)=>{
+       const month=[2,4,6,8,10,12][i],end=civil(y,month-1,0)
+       if(c.since&&c.since>end)return
+       const period=end.slice(0,4)+' / '+(i||6)
+       add('mva',civil(y,month,d),period,end.slice(0,7))
+     })
+     if(term==='Årlig'&&(!c.since||c.since<=prior+'-12-31'))add('mva',year+'-03-10',prior,prior)
+   }
+   if(legal==='AS'){
+     add('aksjer',year+'-'+dates.shares,prior,prior)
+     add('ars',year+'-07-31',prior,prior)
+     add('skattas',year+'-'+dates.tax,prior,prior)
+   }
+   if(legal==='ENK')add('skattenk',year+'-'+dates.tax,prior,prior)
+ }
+ for(const [key,row] of Object.entries(saved)){
+   if(!definition(row.kind)||!canTrack(row.kind,role))continue
+   if(items.has(key)||key.includes('/egen-'))items.set(key,{...items.get(key),...row})
+ }
+ return [...items].map(([key,row])=>{
+   const days=(Date.parse(row.day)-Date.parse(today))/86400000
+   const state=row.done?'green':days<=3?'red':'yellow'
+   const status=row.done?'Utført':days<0?'Forfalt':days===0?'I dag':days===1?'I morgen':days<=3?'Om '+days+' dager':'Åpen'
+   return {...row,key,state,status,days}
+ }).sort((a,b)=>a.day.localeCompare(b.day))
+}
+const calendarStore=org=>'pocket-deadlines-v1-'+org
+function readCalendar(org){
+ return protectedMode?books[org]?.deadlines||{}:JSON.parse(localStorage.getItem(calendarStore(org))||'{}')
+}
+let calendarMonth='',calendarOrg='',calendarDay='',calendarPage=-1,expanded=false,calendarFilter=''
+function renderCalendar(pageIndex=calendarPage){
+ calendarPage=pageIndex
+ const el=$('deadlines'),org=current.org,role=protectedMode?books[org]?.role:'eier',day=osloDate()
+ el.hidden=!role||role==='registrer'||pageIndex!==(role==='lonn'?4:0)
+ if(el.hidden)return
+ if(org!==calendarOrg||calendarDay!==day){
+   calendarMonth=day.slice(0,7);calendarOrg=org;calendarDay=day;calendarFilter='';expanded=false
+ }
+ let saved
+ try{saved=readCalendar(org)}catch{el.textContent='Kunne ikke lese frister. Sjekk lokal lagring.';return}
+ const rows=calendarRows(current,role,saved,day)
+ const [y,m]=calendarMonth.split('-').map(Number)
+ const month=rows.filter(a=>a.day.startsWith(calendarMonth))
+ const overdue=rows.filter(a=>!a.done&&a.days<0).reverse()
+ const future=rows.filter(a=>!a.done&&a.days>=0)
+ const upcoming=[...overdue.slice(0,1),...future,...overdue.slice(1)].slice(0,3)
+ const visible=calendarFilter==='past'?overdue:expanded?month.filter(a=>!calendarFilter||a.day===calendarFilter):upcoming
+ const count=state=>month.filter(a=>a.state===state).length
+ const label=dayLabel(calendarMonth+'-01',{month:'long',year:'numeric'})
+ const dots=state=>'<i class="calDot '+state+'"></i>'
+ const past=overdue
+ el.innerHTML='<div class="calTop"><h2>Frister <small>· '+esc(current.firm)+'</small></h2><button id=calToggle aria-expanded="'+expanded+'">'+(expanded?'Vis neste':'Vis kalender')+'</button><button id=calAdd>+ Frist</button></div>'+
+ '<div class=calLegend><b>'+label+'</b>'+dots('red')+count('red')+' haster '+dots('yellow')+count('yellow')+' åpne '+dots('green')+count('green')+' utført'+(past.length?'<button id=calPast>Alle forfalte ('+past.length+')</button>':'')+'</div>'+
+ (expanded?'<div class=calLayout><div><div class=calTop><button id=calPrev aria-label="Forrige måned">‹</button><b>'+label+'</b><button id=calNow>I dag</button><button id=calNext aria-label="Neste måned">›</button></div><div id=calGrid></div></div><div id=calList></div></div>':'<div id=calList class=calStrip></div>')+
+ (expanded?'<small>Rødt fra tre dager før fristen. Grønt krever manuell bekreftelse. Ingen synkronisering med Altinn. Standardfrister 2026–2027 for kalenderår, med forbehold om unntak. '+(y in schedule?'':'Dette året har bare egne frister. ')+'Kontroller <a target="_blank" rel="noopener" href="'+officialCalendar+'">Skatteetatens frister ↗</a>. Tilpass under Firma.</small>':'')
+ const toggle=()=>{expanded=!expanded;calendarFilter='';renderCalendar()}
+ $('calToggle').onclick=toggle
+ $('calAdd').onclick=()=>deadlineDialog(null,role,calendarFilter&&calendarFilter!=='past'?calendarFilter:calendarMonth===day.slice(0,7)?day:calendarMonth+'-01')
+ if(past.length)$('calPast').onclick=()=>{expanded=true;calendarFilter=calendarFilter==='past'?'':'past';renderCalendar()}
+ if(expanded){
+   const jump=d=>{calendarMonth=d.slice(0,7);calendarFilter='';renderCalendar()}
+   $('calNow').onclick=()=>jump(day)
+   $('calPrev').onclick=()=>jump(civil(y,m-1,1))
+   $('calNext').onclick=()=>jump(civil(y,m+1,1))
+   const grid=$('calGrid')
+   grid.innerHTML=['Ma','Ti','On','To','Fr','Lø','Sø'].map(d=>'<small>'+d+'</small>').join('')
+   for(let d=1;d<=Number(civil(y,m+1,0).slice(-2));d++){
+     const date=civil(y,m,d),tasks=month.filter(a=>a.day===date)
+     const b=document.createElement('button')
+     if(d===1)b.style.gridColumn=(new Date(date).getUTCDay()||7)
+     b.innerHTML=d+'<span>'+[...new Set(tasks.map(a=>a.state))].map(dots).join('')+'</span>'
+     b.setAttribute('aria-label',[dayLabel(date,{day:'numeric',month:'long'}),...tasks.map(a=>definition(a.kind).title+' '+a.status)].join(' '))
+     if(date===day)b.setAttribute('aria-current','date')
+     b.setAttribute('aria-pressed',date===calendarFilter)
+     b.onclick=()=>{calendarFilter=calendarFilter===date?'':date;renderCalendar();$('calGrid').querySelectorAll('button')[d-1].focus({preventScroll:true})}
+     grid.append(b)
+   }
+ }
+ if(calendarFilter==='past')$('calList').innerHTML='<b>Alle forfalte oppgaver</b>'
+ for(const a of visible){
+   const b=document.createElement('button')
+   b.className='calTask '+a.state
+   b.innerHTML='<span>'+dayLabel(a.day,{day:'numeric',month:'short',year:'numeric'})+' · '+a.status+'</span><b>'+definition(a.kind).title+'</b><small>'+esc(a.period)+'</small>'
+   b.onclick=()=>deadlineDialog(a,role)
+   $('calList').append(b)
+ }
+ if(!visible.length)$('calList').textContent=expanded?'Ingen registrerte frister her.':'Ingen åpne frister. Sjekk firmakortet eller legg til en frist.'
+}
+function deadlineDialog(row,role,date){
+ const org=current.org,t=row&&definition(row.kind)
+ const form=row&&filings().find(a=>a.kind===row.kind&&a.period.trim()===row.period)
+ const options=formsCatalog.filter(f=>canTrack(f.id,role)).map(f=>'<option value="'+f.id+'">'+f.title+'</option>').join('')
+ modal(t?t.title:'Ny frist','<p>'+esc(current.firm)+'</p>'+
+ (t?'<b>'+esc(row.period)+' · '+row.status+'</b><p>'+esc(t.when)+'</p><button id=calOpen>'+(form?'Åpne grunnlag':'Opprett grunnlag')+'</button><p>Et godkjent grunnlag er ikke en innlevering. Bekreft først når du har levert eksternt og kontrollert kvitteringen. Betaling må følges opp separat.</p>':'')+
+ '<form id=calForm>'+(row?'':'<label>Oppgave<select name=kind>'+options+'</select></label><label>Periode eller referanse<input required maxlength=60 name=period placeholder="F.eks. 2026 / 6"></label>')+
+ '<label>Frist<input type=date required name=day value="'+(row?.day||date)+'"></label>'+
+ (row?'<label class=row><input name=done type=checkbox '+(row.done?'checked':'')+'>Jeg bekrefter at oppgaven er utført</label>'+(row.at?'<small>Sist endret av '+esc(row.by)+' · '+fmtTime(row.at)+'</small>':''):'')+
+ '<button class=primary>Lagre frist</button></form>'+
+ (row&&(!row.automatic||row.at)?'<button id=calReset>'+(row.automatic?'Tilbakestill til standardfrist':'Slett egen frist')+'</button>':''))
+ if(row)$('calOpen').onclick=()=>{panel.close();page(5);editFiling(t,form,row.period)}
+ const editor=$('calForm')
+ async function persist(reset){
+   const data=new FormData(editor),kind=row?.kind||data.get('kind')
+   const period=row?.period||data.get('period').trim()
+   if(!period)return alert('Oppgi periode eller referanse.')
+   const key=row?.key||kind+'/egen-'+crypto.randomUUID()
+   const day=reset?row.day:data.get('day'),done=data.has('done')
+   const payload={kind,period,day,done}
+   editor.querySelector('button').disabled=true
+   try{
+     if(protectedMode){
+       const result=await change(org,{op:'deadline',key,reset,...payload})
+       books[org].deadlines=result.deadlines
+     }else{
+       const store=readCalendar(org)
+       if(reset)delete store[key]
+       else store[key]={...payload,at:new Date().toISOString(),by:'Lokal profil'}
+       localStorage.setItem(calendarStore(org),JSON.stringify(store))
+     }
+     if(current.org!==org||!editor.isConnected)return
+     panel.close();calendarMonth=day.slice(0,7);expanded=true;calendarFilter=''
+     renderCalendar();toast(reset?'Frist oppdatert':done?'Merket utført':'Frist lagret')
+   }catch{if(!protectedMode)alert('Fristen ble ikke lagret. Sjekk nettleserens lagring.')}
+   finally{editor.querySelector('button').disabled=false}
+ }
+ editor.onsubmit=e=>{e.preventDefault();persist(false)}
+ if($('calReset'))$('calReset').onclick=()=>{if(confirm('Fjerne lagret dato og status?'))persist(true)}
+}
+function refreshCalendar(){
+ if(ready&&!$('deadlines').hidden&&calendarDay!==osloDate())renderCalendar()
+}
+setInterval(refreshCalendar,30000)
+window.addEventListener('focus',refreshCalendar)
+window.addEventListener('storage',e=>{if(!protectedMode&&e.key===calendarStore(current.org))renderCalendar()})
 
 reset(false)
 beginProfile()

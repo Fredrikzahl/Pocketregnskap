@@ -11,7 +11,7 @@ function tip(i,warning=false){
 let [title,msg,src]=typeof i==='number'?guide[i]:i,url=src==='satser'?'https://www.skatteetaten.no/satser/merverdiavgift/':src==='faktura'?'https://info.altinn.no/starte-og-drive/regnskap-og-revisjon/regnskap/faktura-salgsdokumentasjon/':'https://www.skatteetaten.no/rettskilder/type/handboker/merverdiavgiftshandboken/gjeldende/M-8/M-'+src+'/'
 return '<div class="tip '+(warning?'warn':'')+'"><h3>'+(warning?'@[triangle-alert]':'@[lightbulb]')+esc(title)+'</h3>'+esc(msg)+(src?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+(src==='faktura'?'Altinn · Faktura':'Skatteetaten · '+(src==='satser'?'MVA-satser':'§ '+src))+' ↗</a>':'')+'</div>'}
 $('rules').innerHTML=guide.map((_,i)=>tip(i)).join('')
-let db,companies=[{firm:'Demofirma AS',org:'demo',registered:'Ja'}],current=companies[0],rows=[],editing='',sales=false,attachment=null,ready=false
+let db,companies=[{firm:'Demofirma AS',org:'demo',registered:'Ja',calendarStart:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'}).slice(0,7)+'-01'}],current=companies[0],rows=[],editing='',sales=false,attachment=null,ready=false
 function dbop(store,fn){if(protectedMode)return serverStore(store,fn);return new Promise((resolve,reject)=>{let tx=db.transaction(store,'readwrite'),r=fn(tx.objectStore(store));tx.oncomplete=()=>resolve(r.result);tx.onabort=()=>reject(tx.error)})}
 // A single browser-local profile. This is a UI acceptance record, not authentication.
 const profileKey='pocket-local-profile-v1'
@@ -194,7 +194,7 @@ const asNum=t=>String(t??'').trim().replace(/\s/g,'').replace(',','.')
 function cash(t){let z=asNum(t);return /^-?\d{1,10}(\.\d{1,2})?$/.test(z)?Math.round(+z*100):null}
 const orgValid=n=>/^\d{9}$/.test(n)&&n!=='000000000'&&[3,2,7,6,5,4,3,2,1].reduce((t,k,i)=>t+k*Number(n[i]),0)%11===0
 function openFirm(c){
- profile.reset();oldOrg=c?.org||'';loadingOrg++;$('brmsg').textContent=''
+ profile.reset();P.calendarStart.value=osloDate();oldOrg=c?.org||'';loadingOrg++;$('brmsg').textContent=''
  if(c)for(let el of profile.querySelectorAll('[name]'))if(c[el.name]!=null)el.value=c[el.name]
  P.org.readOnly=!!c;$('dialog').showModal();$('dialog').scrollTop=0
 }
@@ -482,7 +482,7 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2)tipsPage();window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
 function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type

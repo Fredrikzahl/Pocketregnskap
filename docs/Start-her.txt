@@ -12,9 +12,29 @@ På mobil finner du Firma, Tips, Lønn og Maler under Mer når du har tilgang. V
 
 Skriv spørsmål på bilaget. Når du er usikker på fradrag, la avkrysningen stå åpen. Regnskapsfører kan sende bilaget tilbake eller velge en firesifret kostnadskonto i klasse 4–7 og begrunne føring av hele beløpet uten MVA-fradrag. Hvis bare deler av avgiften gir fradrag, velg «Fordel kjøp og vurder MVA». Fyll ut kostnadskonto, sats, bruttobeløp, faktisk fradrag i kroner og eventuell konto for inngående MVA. Null er standard. Vurder fradragsrett, dokumentasjon, eventuell privat andel og bokføringskonto separat. Hver linje må gjelde selskapets kostnad. Private kjøp som selskapet ikke skal dekke må holdes utenfor. Ved privat utlegg for selskapet, oppgi hvem som la ut. Regnskapsføreren velger motkonto ved kontroll.
 
-Appen kontrollerer beløp og sum, men kjenner ikke firmaets kontoplan og avgjør ikke hva som er lovlig fradrag. For flere avleste satser kan regnskapsfører fordele norske enkeltsidebilag med gjenkjente satser. Uleselige originaler, utenlandsk valuta og kreditnotaer krever separat oppfølging.
+Ved registrering kontrollerer appen beløp og sum, men kjenner ikke firmaets kontoplan og avgjør ikke hva som er lovlig fradrag. For flere avleste satser kan regnskapsfører fordele norske enkeltsidebilag med gjenkjente satser. Uleselige originaler, utenlandsk valuta og kreditnotaer krever separat oppfølging.
 
 Ved endring faller godkjenningen bort. Tidligere vurderinger følger bilaget i arkivet og mappen historikk i ZIP-filen. Tidligere versjoner av selve vedlegget tas ikke vare på her. Sletting av bilaget sletter også historikken fra aktivt arkiv. Bruk fagsystemet for pliktig oppbevaring.
+
+POWEROFFICE GO  /  Bare testmiljø
+Prøv Firma → PowerOffice Go → Vis eksempel uten nøkler. Eksempelet sender ingenting. Kun lokal server med testnøkler kan kontakte Go. Bruk fiktive bilag og en demoklient. Ingen automatisk bokføring, godkjenningsflyt i Go, fakturering, lønn eller betaling via koblingen.
+
+1. Følg https://developer.poweroffice.net/gettingstarted/2 for demotilgang. Du trenger en applikasjonsnøkkel, en abonnementsnøkkel og en klientnøkkel per demoselskap. Kontroller at regnskapsmodulen er aktiv og at integrasjonen har CommonServices, lesetilgang til GeneralLedgerAccount og JournalEntryVoucher_Full. For saldobalanse trengs også TrialBalance.
+2. Stopp Pocket. Åpne Terminal i den utpakkede mappen. Kjør én linje om gangen. Ved hver read-kommando limer du inn den aktuelle testnøkkelen og trykker Retur. Teksten er skjult. Bytt ut 123456785 begge steder med demoselskapets organisasjonsnummer. Gjenta de to klientlinjene per selskap, inntil fem. Hold nøklene utenfor appen, chat, kildekode og delte filer.
+
+read -rs POCKET_GO_DEMO_APP
+export POCKET_GO_DEMO_APP
+read -rs POCKET_GO_DEMO_SUBSCRIPTION
+export POCKET_GO_DEMO_SUBSCRIPTION
+read -rs POCKET_GO_DEMO_CLIENT_123456785
+export POCKET_GO_DEMO_CLIENT_123456785
+bash Start-Pocket.command
+
+3. Logg inn som eier eller regnskapsfører. Velg samme organisasjonsnummer i Pocket og gå til Firma → PowerOffice Go → Sjekk tilkobling. Kontroller navn og nummer. Vis saldobalanse leser regnskapsførte saldoer til og med valgt dato for 1500, 1920, 2400 og 2740. Minus betyr kredit. Manglende konto er ikke det samme som null. Bokført bankkonto viser ikke nødvendigvis disponibelt beløp.
+4. Registrer et enkelt testkjøp i NOK med PDF, JPG eller PNG. Bruk konto 4000–7999 mot 1920 eller 1900, med fullt fradrag ved 25 % MVA eller uten fradrag. Private utlegg, delvis fradrag, flere satser og fordelte kjøp må behandles separat. La en annen bruker kontrollere og godkjenne.
+5. Velg Oppfølging → Godkjent → PowerOffice Go · kontroller. Kontroller selskap, debet, kredit, beløp og original. Ved bekreftelse og «Send utkast til Go Demo» overføres bilagsopplysninger, blant annet leverandør, referanse og formål, og originalfilen til PowerOffice sitt testmiljø. Pocket kontrollerer utkastet og at én vedleggsside er registrert. Åpne filen i Go og kontroller innholdet før eventuell bokføring.
+6. Etter sendeforsøk låses bilaget lokalt. Ved avbrudd, finn Pocket-referansen i Go og velg «Sjekk mottak». Oppgi bilagets Go-ID hvis den mangler. Dersom utkastet finnes og opplasting ikke er startet, kan du sende bare originalen. Ved uavklart status må regnskapsfører avstemme manuelt. Sjekk Go før ny registrering, gjenoppretting av eldre kopier eller bruk av CSV fra regnskapspakken for å unngå dobbeltføring.
+7. Stopp serveren med Ctrl+C og lukk terminaløkten når du er ferdig. Nøklene settes på nytt i en ny økt. Produksjon krever egen avtale og tilpasning, se https://developer.poweroffice.net/gettingstarted/3.
 
 FIKEN
 Eier og regnskapsfører får en lokal forhåndsvisning under «Se regnskapspakke» for utvalgte godkjente kjøp med én sats på 25 prosent. Mappen Fiken-test i ZIP-filen inneholder JSON-eksempler med beløp i øre, bilag og organisasjonsnummer. Disse er kun for testing. Ingen API-tilgang er aktivert, og ingen kjøp er overført. Unngå dobbeltføring.

@@ -286,6 +286,13 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 #taxScenario{margin-top:16px;padding:14px;border-radius:14px;background:#e8f6ef}
 #taxScenario label{margin:10px 0}
 #scenarioOutput{font-weight:700;color:#0d594a}
+.goBox{overflow-wrap:anywhere}
+.goBox h3{margin:12px 0 6px}
+.goBox .goTag{font-size:13px;background:#e6f3fc;color:#15476a;border-radius:20px;padding:5px 10px;display:inline-block}
+.goBox .goLine{border-top:1px solid var(--l);padding:11px 0;flex-wrap:wrap}
+.goBox small{display:block;margin:10px 0;line-height:1.5}
+.goBox .goWarn{color:#972d16}
+.goBox button,.goEntry{min-height:44px;margin-top:10px;white-space:normal;max-width:100%}
 </style>
 <div id="onboarding">
   <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
@@ -1493,6 +1500,7 @@ edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);ed
 if(attachment&&a.reader)scans.set(attachment,{...a.reader,message:'Lagret bilag · kontroller feltene mot originalen'})
 for(let k of ['supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
 del.onclick=async()=>{if(confirm('Slette registreringen og eventuelt vedlegg fra arkivet?')){await dbop('entries',s=>s.delete(a.id));rows=rows.filter(x=>x.id!==a.id);if(editing===a.id)reset(false);for(const [k,d] of parked)if(d.editing===a.id)parked.delete(k);archive()}}
+goEntry(item,a,edit,del)
 addReview(item,'entries',a,entryBlock(a,current,false)?[entryBlock(a,current,false)]:[])
 $('list').append(item)}
 }
@@ -1515,7 +1523,7 @@ function filterRows(all){
 $('findEntry').oninput=$('filterState').onchange=$('period').onchange=archive
 // Local preview of draftRequest in Fiken API v2. No credentials or external writes.
 function fikenPreview(a,c,full){
- if(!protectedMode||a.sales||a.org!==c.org||!approved(a)||entryBlock(a,c))return null
+ if(books[c.org]?.go?.[a.id]||!protectedMode||a.sales||a.org!==c.org||!approved(a)||entryBlock(a,c))return null
  if(!['eier','regnskap'].includes(books[c.org]?.role))return null
  if(a.reader?.block||a.registryInfo?.vat===false||manualAllocation(a)||grossReview(a))return null
  if(!a.confirmed||a.rate!=='25'||!a.attachment||a.lines.length!==3)return null
@@ -1558,6 +1566,8 @@ const draft=fikenPreview(a,c,full)
 if(draft)files['Fiken-test/'+a.id+'.json']=fflate.strToU8(JSON.stringify({previewOnly:true,org:c.org,attachment:name,draft},null,2))
 let hold=entryBlock(a,c),posting=exportLines(a)
 let warnings=[...new Set([...checks(a,full,c),hold].filter(Boolean))].join(' | '),type=a.sales?'Fakturagrunnlag':'Kjøp'
+const receipt=books[c.org]?.go?.[a.id]
+if(receipt)report.push('PowerOffice Demo · '+a.id+' · '+goLabel(receipt)+' · '+(receipt.uid||'ukjent ID')+' · Sjekk Go før eventuell ny registrering.')
 if(warnings)review.push(a.date+' · '+a.party+' · '+a.id+' – '+warnings)
 report.push('','---------------------------------',reviewLabel(a),a.payer?'Utlegg · '+a.payer:'',a.question||'',a.review?.comment||'',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer, a.supplierOrg?'Leverandørens org.nr.: '+a.supplierOrg:'',a.registryInfo?'Brreg ved kontroll: '+a.registryInfo.name+' · '+a.registryInfo.id+' · '+(a.registryInfo.checkedAt||'')+' · MVA-registrert: '+(a.registryInfo.vat===true?'Ja':a.registryInfo.vat===false?'Nei':'Uavklart'):'',a.reader?.source?'Avlest med '+a.reader.source+' · kontroller originalen':'','Referanse: '+(a.reference||'ikke oppgitt'),a.note,(hold?'Avventer avklaring':manualAllocation(a)?'Godkjent MVA-fradrag '+money(a.review.allocation.tax):a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(manualAllocation(a)?'se fordeling i CSV':a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(!hold&&(manualAllocation(a)||a.confirmed)?'ja':'nei'),name,...(hold?[]:posting).map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
 if(a.history?.length)files['historikk/'+a.id+'.txt']=fflate.strToU8(historyText(a))
@@ -2023,9 +2033,11 @@ function settings(){
  const privacy='<details><summary>Personvern og lagring</summary>'+$('privacyText').innerHTML+'</details>'
  if(!protectedMode){
    el.innerHTML='<div class=card><h3>Du bruker demoen</h3><p>Roller, kontroll fra en annen bruker og kryptert sikkerhetskopi krever innlogging via den lokale serveren. Bruk bare testdata her.</p>'+privacy+'</div>'
+   goSettings(el,null)
    return
  }
  el.innerHTML='<div class=card><h2>'+esc(b?current.firm:'Tilgang')+'</h2><p>'+esc(b?roleNames[b.role]+' · '+org:isOwner()?'Registrer et selskap eller gjenopprett en sikkerhetskopi.':'Eieren må gi deg tilgang til et selskap.')+'</p>'+privacy+'</div>'
+ goSettings(el,b)
  keySettings(el)
  if(b){
    const queue=[['entries','Bilag',mine(),1],['wages','Lønn',ownPay(),4],['forms','Maler',b.forms,5]]
@@ -2467,6 +2479,145 @@ function showScenario(){
  }
  $('incomeBase').oninput=$('extraExpense').oninput=update
  update()
+}
+
+// Credentials and all external writes stay on the local Python server.
+function goLabel(record){
+ return {
+   creating:'Ukjent mottak · sjekk Go',
+   created:'Utkast funnet · vedlegg mangler',
+   upload:'Vedlegg må kontrolleres',
+   verified:'Utkast og vedlegg bekreftet'
+ }[record.phase]||'Kontroller i Go'
+}
+
+function goSettings(el,book){
+ if(protectedMode&&!['eier','regnskap'].includes(book?.role))return
+ const box=document.createElement('div'),org=current.org
+ box.className='card goBox'
+ box.innerHTML='<div class=between><h3>PowerOffice Go</h3><span class=goTag>Demo</span></div>'+
+   '<p>Velg et godkjent kjøp under Oppfølging for å kontrollere bilaget før overføring. Regnskapsføreren bokfører i Go.</p>'+
+   '<p class=goStatus role=status></p><div class=row><button class=mint>Vis eksempel</button></div>'
+ const status=box.querySelector('.goStatus')
+ box.querySelector('button').onclick=goExample
+ if(book?.goReady){
+   const check=document.createElement('button')
+   status.textContent='Nøkler konfigurert · klienten må kontrolleres'
+   check.textContent='Sjekk tilkobling'
+   check.onclick=async()=>{
+     check.disabled=true;status.textContent='Sjekker demoselskap …'
+     try{
+       const result=await change(org,{op:'goCheck'})
+       status.textContent='Selskapet er bekreftet · '+result.name+' · '+org
+     }catch{status.textContent='Tilkoblingen kunne ikke bekreftes.'}
+     finally{check.disabled=false}
+   }
+   const balance=document.createElement('button')
+   balance.textContent='Vis saldobalanse'
+   balance.onclick=()=>goBalances(org)
+   box.querySelector('.row').append(check,balance)
+ }else{
+   status.textContent=protectedMode?'Ikke tilkoblet. Se Start-her.txt for oppsett av testnøkler på serveren.':'Hurtigvisningen er lokal. Tilkobling krever Pocket-server og testnøkler.'
+ }
+ el.prepend(box)
+}
+
+function goBalances(org){
+ modal('Saldoer fra Go Demo','<div class=goBox><b>'+esc(current.firm)+' · '+esc(org)+'</b><form id=goBalanceForm><label>Saldo til og med<input name=day type=date required value="'+osloDate()+'"></label><button class=mint>Hent kontoer fra Go</button></form><div id=goNumbers role=status></div><small>Utvalgte bokførte saldoer i NOK. Minus viser kredit. Bankkontoen viser regnskapsført saldo og kan avvike fra disponibelt beløp. Ingen data lagres i Pocket.</small></div>')
+ const form=$('goBalanceForm'),output=$('goNumbers'),button=form.querySelector('button')
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   button.disabled=true
+   output.textContent='Henter saldoer …'
+   try{
+     const r=await change(org,{op:'goBalances',day:form.elements.day.value})
+     if(!form.isConnected||org!==current.org)return
+     output.innerHTML='<p>'+esc(r.name)+' · '+esc(r.day)+'</p>'+r.accounts.map(a=>
+       '<div class="between goLine"><span>'+a.no+' '+esc(a.name)+'</span><b>'+(a.cents===null?'Ikke funnet':money(a.cents))+'</b></div>').join('')
+   }catch{output.textContent='Ingen saldoer hentet.'}
+   finally{button.disabled=false}
+ }
+}
+
+function goExample(){
+ goSummary({name:'Eksempelfirma AS',org:'Testdata',info:{
+   day:'2026-03-12',text:'Papirhuset · K-142 · Kopipapir til kontoret',
+   gross:125000,tax:25000,debit:6800,credit:1920,ext:'png'
+ }},null)
+}
+
+function goSummary(result,item){
+ const {info,org,name,connected}=result
+ const line=(label,value)=>'<div class="between goLine"><span>'+label+'</span><b>'+esc(value)+'</b></div>'
+ modal('PowerOffice Go','<div class=goBox><span class=goTag>'+(connected?'Testklient bekreftet':item?'Lokal kontroll · ikke tilkoblet':'Eksempel · ingen overføring')+'</span>'+
+   '<h3>'+esc(name)+'</h3><small>'+esc(org)+' · '+esc(info.day)+'</small><p>'+esc(info.text)+'</p>'+
+   line('Debet '+info.debit,money(info.gross-info.tax))+
+   line(info.tax?'Inngående MVA · 25 %':'Uten MVA-fradrag',money(info.tax))+
+   line('Kredit '+info.credit,money(info.gross))+
+   line('Originalbilag',info.ext.toUpperCase())+
+   '<p>Go mottar én bruttolinje med MVA-kode og originalbilaget. Endelig kontroll og bokføring skjer i Go.</p>'+
+   (connected?'<label class=row><input type=checkbox id=goConfirm>Dette er testdata, og jeg har kontrollert mottaker og beløp.</label><button class=primary id=goSend disabled>Send utkast til Go Demo</button>':
+    '<small>Ingenting er sendt. For å prøve mot PowerOffice trenger du testtilgang for selskapet.</small>')+'</div>')
+ if(!connected)return
+ $('goConfirm').onchange=()=>$('goSend').disabled=!$('goConfirm').checked
+ $('goSend').onclick=()=>goAction(item,'goSend',{stamp:result.stamp},$('goSend'))
+}
+
+function goReceipt(item,record,warning=''){
+ const canAttach=record.phase==='created'
+ const done=record.phase==='verified'
+ modal('PowerOffice Go','<div class=goBox><span class=goTag>Demo</span><h3>'+goLabel(record)+'</h3><p>'+esc(record.name)+' · '+esc(item.org)+'</p>'+
+   (warning?'<p class=goWarn>'+esc(warning)+'</p>':'')+
+   '<p>Referanse · Pocket-'+esc(item.id)+'</p>'+
+   (record.uid?'<p>Go-ID · '+esc(record.uid)+'</p>':'<label>Ukjent svar. Finn utkastet i Go og oppgi Go-ID for kontroll.<input id=goUid maxlength=36 placeholder="Bilagets UUID"></label>')+
+   (done?'<p>Vedlegg registrert · side-ID '+esc(record.page)+'. Kontroller i Go før bokføring.</p>':
+     '<p>Sjekk alltid i Go før videre behandling. Statuskontroll oppretter aldri et nytt bilag.</p><button id=goVerify>Sjekk mottak</button>')+
+   (canAttach?'<button id=goAttach class=mint>Send kun originalbilaget</button>':'')+
+   '<small>'+esc(record.by)+' · '+esc(fmtTime(record.at))+'</small></div>')
+ if(!done)$('goVerify').onclick=()=>goAction(item,'goVerify',{uid:$('goUid')?.value.trim()},$('goVerify'))
+ if(canAttach)$('goAttach').onclick=()=>{
+   if(confirm('Legg originalbilaget til det eksisterende utkastet i Go Demo?'))goAction(item,'goAttach',{},$('goAttach'))
+ }
+}
+
+async function goAction(item,op,extra,button){
+ const org=item.org,book=books[org]
+ if(button.disabled||current.org!==org||!book)return
+ button.disabled=true
+ const label=button.textContent
+ button.textContent='Kontrollerer …'
+ try{
+   const result=await change(org,{op,id:item.id,target:org,confirm:op==='goSend'||op==='goAttach',...extra})
+   if(result.receipt){
+     book.go??={}
+     book.go[item.id]=result.receipt
+     const show=current.org===org&&button.isConnected&&panel.open
+     if(nav[1].classList.contains('active')&&current.org===org)archive()
+     if(show)goReceipt(item,result.receipt,result.warning)
+   }else if(button.isConnected&&current.org===org){
+     goSummary({...result,org,name:result.name||current.firm},item)
+   }
+ }catch{
+   if(op==='goSend'||op==='goAttach')toast('Kontroller PowerOffice og last inn på nytt ved usikkert svar.')
+ }finally{button.disabled=false;button.textContent=label}
+}
+
+function goEntry(el,item,edit,del){
+ const book=books[item.org]
+ if(item.sales||!protectedMode||!['eier','regnskap'].includes(book?.role))return
+ const receipt=book.go?.[item.id]
+ if(!receipt&&!approved(item))return
+ const button=document.createElement('button')
+ button.className='mint goEntry'
+ if(receipt){
+   edit.hidden=del.hidden=true
+   button.textContent='Go Demo · '+goLabel(receipt)
+   button.onclick=()=>goReceipt(item,receipt)
+ }else{
+   button.textContent='PowerOffice Go · kontroller'
+   button.onclick=()=>goAction(item,'goPreview',{},button)
+ }
+ el.append(button)
 }
 
 reset(false)

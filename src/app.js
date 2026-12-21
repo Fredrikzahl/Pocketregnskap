@@ -684,6 +684,7 @@ edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);ed
 if(attachment&&a.reader)scans.set(attachment,{...a.reader,message:'Lagret bilag · kontroller feltene mot originalen'})
 for(let k of ['supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
 del.onclick=async()=>{if(confirm('Slette registreringen og eventuelt vedlegg fra arkivet?')){await dbop('entries',s=>s.delete(a.id));rows=rows.filter(x=>x.id!==a.id);if(editing===a.id)reset(false);for(const [k,d] of parked)if(d.editing===a.id)parked.delete(k);archive()}}
+goEntry(item,a,edit,del)
 addReview(item,'entries',a,entryBlock(a,current,false)?[entryBlock(a,current,false)]:[])
 $('list').append(item)}
 }
@@ -706,7 +707,7 @@ function filterRows(all){
 $('findEntry').oninput=$('filterState').onchange=$('period').onchange=archive
 // Local preview of draftRequest in Fiken API v2. No credentials or external writes.
 function fikenPreview(a,c,full){
- if(!protectedMode||a.sales||a.org!==c.org||!approved(a)||entryBlock(a,c))return null
+ if(books[c.org]?.go?.[a.id]||!protectedMode||a.sales||a.org!==c.org||!approved(a)||entryBlock(a,c))return null
  if(!['eier','regnskap'].includes(books[c.org]?.role))return null
  if(a.reader?.block||a.registryInfo?.vat===false||manualAllocation(a)||grossReview(a))return null
  if(!a.confirmed||a.rate!=='25'||!a.attachment||a.lines.length!==3)return null
@@ -749,6 +750,8 @@ const draft=fikenPreview(a,c,full)
 if(draft)files['Fiken-test/'+a.id+'.json']=fflate.strToU8(JSON.stringify({previewOnly:true,org:c.org,attachment:name,draft},null,2))
 let hold=entryBlock(a,c),posting=exportLines(a)
 let warnings=[...new Set([...checks(a,full,c),hold].filter(Boolean))].join(' | '),type=a.sales?'Fakturagrunnlag':'Kjøp'
+const receipt=books[c.org]?.go?.[a.id]
+if(receipt)report.push('PowerOffice Demo · '+a.id+' · '+goLabel(receipt)+' · '+(receipt.uid||'ukjent ID')+' · Sjekk Go før eventuell ny registrering.')
 if(warnings)review.push(a.date+' · '+a.party+' · '+a.id+' – '+warnings)
 report.push('','---------------------------------',reviewLabel(a),a.payer?'Utlegg · '+a.payer:'',a.question||'',a.review?.comment||'',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer, a.supplierOrg?'Leverandørens org.nr.: '+a.supplierOrg:'',a.registryInfo?'Brreg ved kontroll: '+a.registryInfo.name+' · '+a.registryInfo.id+' · '+(a.registryInfo.checkedAt||'')+' · MVA-registrert: '+(a.registryInfo.vat===true?'Ja':a.registryInfo.vat===false?'Nei':'Uavklart'):'',a.reader?.source?'Avlest med '+a.reader.source+' · kontroller originalen':'','Referanse: '+(a.reference||'ikke oppgitt'),a.note,(hold?'Avventer avklaring':manualAllocation(a)?'Godkjent MVA-fradrag '+money(a.review.allocation.tax):a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(manualAllocation(a)?'se fordeling i CSV':a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(!hold&&(manualAllocation(a)||a.confirmed)?'ja':'nei'),name,...(hold?[]:posting).map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
 if(a.history?.length)files['historikk/'+a.id+'.txt']=fflate.strToU8(historyText(a))

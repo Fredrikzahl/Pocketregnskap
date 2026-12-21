@@ -1,4 +1,5 @@
 """Local single-owner service. Every read and change is scoped on the server."""
+import poweroffice as go
 import base64
 import json
 import os
@@ -177,6 +178,10 @@ def visible_deadlines(book, role):
     return {k:v for k,v in book.get('deadlines',{}).items() if allowed(role,'forms',v)}
 
 
+def go_receipt(record):
+    return {k:record[k] for k in ('phase','uid','by','at','name','page') if k in record}
+
+
 def read_book(book, role):
     firm = dict(book['firm'])
     if role not in ('eier','lonn'):
@@ -189,6 +194,9 @@ def read_book(book, role):
                 plan=book['plan'] if role in ('eier','regnskap') else {})
     for store in STORES:
         data[store] = [a for a in book[store].values() if allowed(role,store,a)]
+    if role in ('eier','regnskap'):
+        data.update(go={k:go_receipt(v) for k,v in book.get('go',{}).items()},
+                    goReady=go.configured(firm['org']))
     if role == 'eier':
         data.update(members=book['members'], log=book['log'][-100:], backup=book.get('backup'))
     return data
@@ -229,11 +237,46 @@ class Vault:
                 atomic(slot,self.path.read_bytes())
         atomic(self.path,data)
 
+    def load(self):
+        return (json.loads(self.cipher.decrypt(self.path.read_bytes())) if self.path.exists()
+                else {'users':{},'books':{}})
+
     def call(self, data, token):
-        with self.lock:
-            state = (json.loads(self.cipher.decrypt(self.path.read_bytes())) if self.path.exists()
-                     else {'users':{},'books':{}})
-            return self.handle(state,data,token)
+        try:
+            with self.lock:
+                result=self.handle(self.load(),data,token)
+            # Network calls never hold the vault lock.
+            return result() if callable(result) else result
+        except go.GoError as error:
+            raise Refused(str(error)) from None
+
+    def go_job(self, book, d, user, token):
+        org,key,op=d['org'],d.get('id',''),d['op']
+        revision=book['revision']
+        prior=book.get('go',{}).get(key)
+        info=raw=None
+        if op not in ('goCheck','goBalances'):
+            require(re.fullmatch('[a-f0-9-]{36}',key))
+            info,raw=go.purchase(book,key)
+        if op in ('goSend','goAttach'):
+            require(d.get('confirm') is True and d.get('target')==org,'Bekreft riktig demoselskap.')
+
+        def checkpoint(record):
+            nonlocal revision
+            with self.lock:
+                state=self.load()
+                live=state['books'][org]
+                require(live['revision']==revision,'Endret under overføring. Logg inn igjen og sjekk Go før du fortsetter.')
+                require(token in self.sessions and self.sessions[token][1]>time.monotonic(),'Logg inn på nytt.')
+                record.update(by=user,at=now())
+                live.setdefault('go',{})[key]=record
+                event(live,user,'PowerOffice Demo · '+record['phase'],id=key,uid=record.get('uid'))
+                revision+=1
+                live['revision']=revision
+                self.save(state)
+                return dict(revision=revision,receipt=go_receipt(record))
+
+        return lambda: go.transfer(org,op,info,raw,prior,d,checkpoint)
 
     def handle(self, state, d, token):
         users, books = state['users'], state['books']
@@ -341,6 +384,9 @@ class Vault:
             if challenge:
                 return challenge
         result={}
+        if op in ('goCheck','goBalances','goPreview','goSend','goVerify','goAttach'):
+            require(role in ('eier','regnskap'))
+            return self.go_job(book,d,user,token)
         if op=='advisor':
             require(role in ('eier','regnskap'))
             return {}
@@ -403,6 +449,9 @@ class Vault:
         elif op in ('save','review','delete'):
             store, id_=d['store'],d['id']
             require(store in STORES and re.fullmatch('[a-f0-9-]{36}',id_))
+            if store=='entries' and id_ in book.get('go',{}):
+                require(op=='review' and not book[store][id_].get('review'),
+                        'Bilaget er låst etter overføringsforsøk. Kontroller i PowerOffice Go.')
             records=book[store]
             old=records.get(id_)
             require(not old or allowed(role,store,old))
@@ -495,6 +544,7 @@ class Vault:
                     all(i['org']==org for s in STORES for i in saved[s].values()),'Kopien tilhører et annet selskap.')
             if book['revision']:
                 atomic(self.path.with_name('for-gjenoppretting.bin'),self.path.read_bytes())
+            book['go']={**saved.get('go',{}),**book.get('go',{})}
             book['deadlines']=saved.get('deadlines',{})
             for k in (*STORES,'firm','plan'):
                 book[k]=saved[k]

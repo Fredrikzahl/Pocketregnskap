@@ -321,9 +321,11 @@ function settings(){
  const privacy='<details><summary>Personvern og lagring</summary>'+$('privacyText').innerHTML+'</details>'
  if(!protectedMode){
    el.innerHTML='<div class=card><h3>Du bruker demoen</h3><p>Roller, kontroll fra en annen bruker og kryptert sikkerhetskopi krever innlogging via den lokale serveren. Bruk bare testdata her.</p>'+privacy+'</div>'
+   goSettings(el,null)
    return
  }
  el.innerHTML='<div class=card><h2>'+esc(b?current.firm:'Tilgang')+'</h2><p>'+esc(b?roleNames[b.role]+' · '+org:isOwner()?'Registrer et selskap eller gjenopprett en sikkerhetskopi.':'Eieren må gi deg tilgang til et selskap.')+'</p>'+privacy+'</div>'
+ goSettings(el,b)
  keySettings(el)
  if(b){
    const queue=[['entries','Bilag',mine(),1],['wages','Lønn',ownPay(),4],['forms','Maler',b.forms,5]]

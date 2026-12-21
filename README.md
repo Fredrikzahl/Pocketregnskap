@@ -22,6 +22,12 @@ python3 -m venv .venv
 - **Oppfølging og Lønn** skiller mellom utkast, returnerte og godkjente poster. En annen bruker kontrollerer før beløp frigis i forslagene. Endringer krever ny kontroll.
 - **Maler** har ti arbeidsark for innlevering via Altinn og andre fagsystemer. MVA-melding, a-melding, skattemelding for AS og ENK, årsregnskap, aksjonærregisteroppgave, Samordnet registermelding, reelle rettighetshavere, registrering i MVA-registeret og inntektsmelding. Du må levere og signere eksternt.
 
+## PowerOffice Go Demo
+
+Velg **Firma → PowerOffice Go → Vis eksempel** for en lokal demonstrasjon. Med [demonøkler](https://developer.poweroffice.net/gettingstarted/2) på serveren kan eier eller regnskapsfører kontrollere klienten, hente fire kontosaldoer og sende et godkjent testkjøp med originalvedlegg som bilagsutkast. Se [oppsett og begrensninger](docs/Start-her.txt).
+
+Koblingen bruker kun Go sitt demomiljø. Kontroller bilaget og vedlegget i Go. Etter et sendeforsøk låses bilaget i Pocket, også ved uklart svar. Bruk **Sjekk mottak** før videre behandling. Tester med simulerte API-svar kjøres med `python3 -m unittest discover -s tests -p 'test_poweroffice.py'`. Verifisering med demoklient gjenstår.
+
 ## Passnøkler på lokal server
 
 Logg inn, åpne **Firma → Passnøkkel** og bekreft med passordet. Lagre de seks reservekodene adskilt fra passordet. Én aktiv passnøkkel per konto gjelder alle selskaper. På kontoer med passnøkkel er passord alene sperret. Passord og reservekode kan bare brukes til å registrere en erstatning. Ved nytt sett med reservekoder blir alle tidligere koder ugyldige. Kontoer uten passnøkkel beholder passordinnlogging.

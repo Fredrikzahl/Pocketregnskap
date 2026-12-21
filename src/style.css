@@ -285,3 +285,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 #taxScenario{margin-top:16px;padding:14px;border-radius:14px;background:#e8f6ef}
 #taxScenario label{margin:10px 0}
 #scenarioOutput{font-weight:700;color:#0d594a}
+.goBox{overflow-wrap:anywhere}
+.goBox h3{margin:12px 0 6px}
+.goBox .goTag{font-size:13px;background:#e6f3fc;color:#15476a;border-radius:20px;padding:5px 10px;display:inline-block}
+.goBox .goLine{border-top:1px solid var(--l);padding:11px 0;flex-wrap:wrap}
+.goBox small{display:block;margin:10px 0;line-height:1.5}
+.goBox .goWarn{color:#972d16}
+.goBox button,.goEntry{min-height:44px;margin-top:10px;white-space:normal;max-width:100%}

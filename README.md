@@ -22,6 +22,10 @@ python3 -m venv .venv
 - **Oppfølging og Lønn** skiller mellom utkast, returnerte og godkjente poster. En annen bruker kontrollerer før beløp frigis i forslagene. Endringer krever ny kontroll.
 - **Maler** har ti arbeidsark for innlevering via Altinn og andre fagsystemer. MVA-melding, a-melding, skattemelding for AS og ENK, årsregnskap, aksjonærregisteroppgave, Samordnet registermelding, reelle rettighetshavere, registrering i MVA-registeret og inntektsmelding. Du må levere og signere eksternt.
 
+## Ordrekontor
+
+For bedrifter som PROSALE kan du lese utkast fra kontaktskjemaet, følge opp maskinsalg, tjenester og utleie, skille eget salg fra provisjon og samle bilag per ordre. En levert ordre kan gi ett fakturagrunnlag. Utstedelse og betaling registreres manuelt etter kontroll i fagsystemet. [Slik bruker du ordrekontoret](docs/Ordrekontor.md).
+
 ## PowerOffice Go Demo
 
 Velg **Firma → PowerOffice Go → Vis eksempel** for en lokal demonstrasjon. Med [demonøkler](https://developer.poweroffice.net/gettingstarted/2) på serveren kan eier eller regnskapsfører kontrollere klienten, hente fire kontosaldoer og sende et godkjent testkjøp med originalvedlegg som bilagsutkast. Se [oppsett og begrensninger](docs/Start-her.txt).

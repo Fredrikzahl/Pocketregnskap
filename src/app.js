@@ -80,13 +80,14 @@ function openBooks(user){
  if(protectedMode)return loadSecure()
  let req
  const failed=()=>profileError('Regnskapet kunne ikke åpnes. Kontroller at nettleseren tillater lokal lagring, og prøv igjen.')
- try{req=indexedDB.open('pocket-no',2)}catch{return failed()}
- req.onupgradeneeded=()=>{for(let k of ['firms','entries','wages'])if(!req.result.objectStoreNames.contains(k))req.result.createObjectStore(k,{keyPath:'id'})}
+ try{req=indexedDB.open('pocket-no',3)}catch{return failed()}
+ req.onupgradeneeded=()=>{for(let k of ['firms','entries','wages','orders'])if(!req.result.objectStoreNames.contains(k))req.result.createObjectStore(k,{keyPath:'id'})}
  req.onerror=failed
  req.onsuccess=async()=>{
   try{
    db=req.result
    companies.push(...await dbop('firms',s=>s.getAll()))
+   deals=await dbop('orders',s=>s.getAll())
    rows=await readEntries()
    wages=await dbop('wages',s=>s.getAll())
    newPay();ready=true;switchFirm(companies.at(-1))
@@ -482,9 +483,9 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderOrders(i);renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
-function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
+function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.orderId.value='';v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
 function snapshot(){
  return {editing,attachment,editedDate,paymentEdited,registryInfo,fields:[...f.querySelectorAll('input:not([type=file]),textarea,select')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value])}
@@ -541,6 +542,7 @@ function drawState(a){
  $('payerRow').hidden=sales||a.pay!=='Privat utlegg'
  v.payer.required=!$('payerRow').hidden
  $('destination').textContent='Lagrer i '+current.firm
+ orderContext(a)
  const prompt=!sales&&(/restaurant|servering|lunsj|middag|representasjon/.test(a.note.toLowerCase())?'Hvem deltok og hva var formålet? Oppgi navn og firma i beskrivelsen.':/verktøy|inventar|laptop|maskin/i.test(a.note)?'Hva skal utstyret brukes til, og hvor lenge forventer du å bruke det?':/hotell|flybillett|taxi/i.test(a.note)?'Hvem reiste, hvor og i hvilket oppdrag?':'')
  $('contextPrompt').hidden=!prompt
  $('contextPrompt').textContent=prompt||''
@@ -573,7 +575,7 @@ $('example').onclick=()=>{
 }
 const categories=[[/programvare|lisens|adobe|microsoft|software|chatgpt/,'6420 Leie av datasystemer'],[/papir|blekk|kontorrekvisita|penn|toner/,'6800 Kontorrekvisita'],[/markedsføring|annonse|reklame/,'7320 Reklame'],[/regnskapsfør|regnskapstjen/,'6700 Revisjon og regnskap'],[/internett|bredbånd|mobilabonnement|telefoni/,'6900 Telefon og internett'],[/porto|frimerke/,'6940 Porto'],[/verktøy|drill/,'6500 Verktøy'],[/skjerm|datamaskin|laptop|\bpc\b|tastatur|stol|skrivebord/,'6540 Inventar'],[/hotell|flybillett|togbillett|taxi|reise/,'7140 Reisekostnad'],[/husleie|kontorleie/,'6300 Leie av lokaler']]
 function calc(){
-let x=Object.fromEntries(new FormData(f));delete x.file;if(sales||x.pay!=='Privat utlegg')delete x.payer;else x.payer=x.payer.trim()
+let x=Object.fromEntries(new FormData(f));delete x.file;if(!x.orderId)delete x.orderId;if(sales||x.pay!=='Privat utlegg')delete x.payer;else x.payer=x.payer.trim()
 let raw=x.amount.replace(/\s/g,'').replace(',','.'),amount=/^\d{1,10}(\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):0
 v.amount.setCustomValidity(amount?'':'Oppgi et positivt beløp med maks to desimaler.')
 v.due.setCustomValidity(sales&&x.due<x.date?'Fristen må være etter eller lik datoen.':'')
@@ -633,7 +635,7 @@ if(!sales&&!meal&&r&&!use&&!ok)warn('Bruttobeløp','Ingen MVA er trukket fra i f
 return {...x,reader:scan?{source:scan.source,warnings:scan.warnings,block:scan.block,splitRates:scan.splitRates}:null,registryInfo,confirmed:!!use,org:current.org,firm:current.firm,sales,attachment,cents:amount,gross,tax,lines,advice}}
 function draw(){let a=calc();drawState(a);$('filename').textContent=attachment?.name||'Last opp kvittering';$('files').hidden=!attachment;$('total').textContent=sales&&(a.rate===''||+a.rate&&!a.confirmed)?'Uavklart':money(a.gross);$('vat').textContent=a.rate===''?'–':money(a.tax);$('lines').innerHTML=!a.cents?'<p class="guide">Fyll inn beløp og beskrivelse for å se forslag til debet og kredit.</p>':a.lines.length?a.lines.map(([d,k,c])=>'<div class=line><span>'+esc(k.replace('Bank / firmakort (debet)','Bank / debetkort'))+'</span><span class=side>'+d+'</span><b>'+money(c)+'</b></div>').join(''):'<p>Avklar MVA før kontering.</p>';$('alerts').innerHTML=a.advice.map(t=>tip(t,true)).join('');$('tips').innerHTML=related(a.note)+(matchBook(a.note).length?'':extra.filter(t=>t[4]?.test(a.note.toLowerCase())).map(card).join('')+tip(sales?5:0));$('save').disabled=!ready||!!scans.get(attachment)?.pending;$('save').childNodes[1].textContent=editing?'Lagre endringer':'Legg i arkivet'}
 f.oninput=e=>{if(['rate','pay','note','amount','date','party','supplierOrg','customer'].includes(e.target.name))v.confirmed.checked=false;draw()}
-f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(scans.get(attachment)?.pending)return;if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
+f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(scans.get(attachment)?.pending)return;if(a.orderId&&!validOrderEntry(a))return;if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
 $('save').disabled=true
 try{await writeEntry(a)}catch{return alert('Kunne ikke lagre. Sjekk vedlegget og ledig lagringsplass.')}finally{$('save').disabled=false}
 rows=[a,...rows.filter(x=>x.id!==a.id)];if(current.org===a.org){reset(false);clearSearch();page(1);toast('Lagret i arkivet · '+a.party)}else drafts.delete(a.org)}
@@ -682,8 +684,9 @@ const notes=checks(a,all,current)
  edit.hidden=protectedMode&&books[a.org]?.role==='registrer'&&a.author!==identity.user
 edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);editing=a.id;attachment=a.attachment;editedDate=true;paymentEdited=true;restoreRegistry(a.registryInfo)
 if(attachment&&a.reader)scans.set(attachment,{...a.reader,message:'Lagret bilag · kontroller feltene mot originalen'})
-for(let k of ['supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
+for(let k of ['orderId','supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
 del.onclick=async()=>{if(confirm('Slette registreringen og eventuelt vedlegg fra arkivet?')){await dbop('entries',s=>s.delete(a.id));rows=rows.filter(x=>x.id!==a.id);if(editing===a.id)reset(false);for(const [k,d] of parked)if(d.editing===a.id)parked.delete(k);archive()}}
+orderArchive(item,a,edit,del)
 goEntry(item,a,edit,del)
 addReview(item,'entries',a,entryBlock(a,current,false)?[entryBlock(a,current,false)]:[])
 $('list').append(item)}
@@ -700,7 +703,7 @@ function filterRows(all){
  select.replaceChildren(...['',...months].map(m=>new Option(monthName(m),m)))
  select.value=months.includes(prev)?prev:''
  const search=$('findEntry').value.toLowerCase().trim(),mode=$('filterState').value
- const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
+ const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,orderSearch(a),a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
  $('matches').textContent=all.length&&all.length!==shown.length?(shown.length?'Viser '+shown.length+' av '+all.length:'Ingen treff. Prøv et annet søk eller filter.'):''
  return shown
 }
@@ -754,6 +757,7 @@ const receipt=books[c.org]?.go?.[a.id]
 if(receipt)report.push('PowerOffice Demo · '+a.id+' · '+goLabel(receipt)+' · '+(receipt.uid||'ukjent ID')+' · Sjekk Go før eventuell ny registrering.')
 if(warnings)review.push(a.date+' · '+a.party+' · '+a.id+' – '+warnings)
 report.push('','---------------------------------',reviewLabel(a),a.payer?'Utlegg · '+a.payer:'',a.question||'',a.review?.comment||'',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer, a.supplierOrg?'Leverandørens org.nr.: '+a.supplierOrg:'',a.registryInfo?'Brreg ved kontroll: '+a.registryInfo.name+' · '+a.registryInfo.id+' · '+(a.registryInfo.checkedAt||'')+' · MVA-registrert: '+(a.registryInfo.vat===true?'Ja':a.registryInfo.vat===false?'Nei':'Uavklart'):'',a.reader?.source?'Avlest med '+a.reader.source+' · kontroller originalen':'','Referanse: '+(a.reference||'ikke oppgitt'),a.note,(hold?'Avventer avklaring':manualAllocation(a)?'Godkjent MVA-fradrag '+money(a.review.allocation.tax):a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(manualAllocation(a)?'se fordeling i CSV':a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(!hold&&(manualAllocation(a)||a.confirmed)?'ja':'nei'),name,...(hold?[]:posting).map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
+if(a.orderId)report.push(orderSearch(a))
 if(a.history?.length)files['historikk/'+a.id+'.txt']=fflate.strToU8(historyText(a))
 for(let [d,k,n,rate] of posting.length&&!hold?posting:[['','Avventer avklaring',0]])csv.push([a.id,c.firm,c.org,a.date,type,a.party,a.supplierOrg||'',a.note,hold||grossReview(a)?'':(rate??a.rate),k,d==='Debet'?decimal(n):'',d==='Kredit'?decimal(n):'',name,warnings,reviewLabel(a)])
 }
@@ -763,6 +767,7 @@ const questions=all.flatMap(a=>{
  if(!a.question&&!selected.length&&!a.review?.comment)return []
  return ['',a.date+' · '+a.party+' · '+a.id,a.question||'',...selected,a.review?.comment||'']
 })
+orderExport(files,c,all)
 if(chosen(c).length||questions.length)files['Sjekkliste.txt']=fflate.strToU8([consultText(c),'','BILAG I VALGT PERIODE',...questions].join('\r\n'))
 files['Avklaringer.txt']=fflate.strToU8(review.join('\r\n'));files['Les meg.txt']=fflate.strToU8(report.join('\r\n'))
 files['Forslag.csv']=fflate.strToU8('\uFEFF'+csv.map(row=>row.map(s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+String(s).replaceAll('"','""')+'"').join(';')).join('\r\n'))
@@ -777,11 +782,13 @@ window.addEventListener('focus',async()=>{
  const firms=await dbop('firms',s=>s.getAll())
  companies=[companies[0],...firms];menu()
  rows=await readEntries()
+ deals=await dbop('orders',s=>s.getAll())
+ renderOrders(nav.findIndex(b=>b.classList.contains('active')))
  wages=await dbop('wages',s=>s.getAll());if(nav[4].classList.contains('active'))wagePage();if(nav[3].classList.contains('active'))portfolio()
  if(nav[1].classList.contains('active'))archive()
  draw()
 })
-window.addEventListener('beforeunload',e=>{if(leaving)return;if(dirty(snapshot())||[...parked.values()].some(dirty)||wageDirty()||[...drafts.values()].some(d=>d.attachment||d.fields.some(([k,a])=>['party','amount','note','reference','customer','delivery','place','due','rate'].includes(k)&&a))||[...payDrafts.values()].some(d=>d[1].emp)){e.preventDefault();e.returnValue=true}})
+window.addEventListener('beforeunload',e=>{if(leaving)return;if(orderDirty||dirty(snapshot())||[...parked.values()].some(dirty)||wageDirty()||[...drafts.values()].some(d=>d.attachment||d.fields.some(([k,a])=>['party','amount','note','reference','customer','delivery','place','due','rate'].includes(k)&&a))||[...payDrafts.values()].some(d=>d[1].emp)){e.preventDefault();e.returnValue=true}})
 profile.addEventListener('invalid',e=>{let box=e.target.closest('details');if(box)box.open=true},true)
 /* tools */
 reset(false)

@@ -1,0 +1,92 @@
+#orders{margin:17px 0;border:1px solid var(--l);background:white;border-radius:21px;overflow:hidden;box-shadow:0 8px 28px #14393409}
+.deskHero{isolation:isolate;background:linear-gradient(104deg,#0a1b30,#0a3040 56%,#125b62);color:white;padding:27px 32px 29px;position:relative;overflow:hidden}
+.deskHero>svg{position:absolute;right:0;bottom:0;height:100%;max-width:57%;z-index:-1}
+.deskHero h1{color:white;font-size:clamp(27px,4vw,38px);margin:3px 0 19px;letter-spacing:-1.5px;line-height:1.2}
+.deskBrand{font-size:12px;letter-spacing:1.6px;font-weight:800;color:#a7ead6;text-transform:uppercase;overflow-wrap:anywhere;max-width:64%}
+.deskActions,.deskTools,.deskFoot{display:flex;gap:10px;align-items:center}
+.deskActions button{border-color:#ffffff57;background:#15364a;color:white;min-height:45px}
+.deskActions #newOrder{background:#ffca63;color:#182d36;border-color:transparent}
+.deskStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #e2ebe8;padding:19px 0}
+.deskStats button{padding:0 12px 0 30px;border:none;border-radius:0;display:block;text-align:left;color:#546864;font-size:13px}
+.deskStats button+button{border-left:1px solid #dfeae5}
+.deskStats b{display:block;font-weight:800;letter-spacing:-.8px;color:#123a37;font-size:clamp(18px,2vw,26px);margin-top:3px;overflow-wrap:anywhere}
+.deskStats small,.orderRow small{color:#597069;font-weight:550;font-size:12px}
+.deskTools{padding:18px 28px 10px;justify-content:space-between;gap:14px}
+.deskTools>*{margin:0;font-size:14px;padding:11px 12px;font-weight:700}
+.deskTools input{max-width:340px;font-weight:500;background:#f5f8f8}
+.deskTools select{width:auto}
+#orderList{padding:0 29px}
+#orderList>p{padding:12px 0 20px;max-width:560px;line-height:1.6}
+.orderRow{display:grid;width:100%;grid-template-columns:46px minmax(0,1.9fr) minmax(132px,1fr) minmax(125px,.8fr) 22px;text-align:left;gap:16px;padding:16px 0;align-items:center;border:0;border-radius:0;overflow-wrap:anywhere}
+.orderRow:hover{background:#f5faf8;filter:none}
+.orderRow+.orderRow{border-top:1px solid #e8efec}
+.orderRow b{font-size:16px;letter-spacing:-.25px;line-height:1.4}
+.orderRow small{display:block;margin-top:4px}
+.orderValue{text-align:right}
+.orderIcon{display:grid;place-items:center;background:#e7f4ef;width:46px;height:46px;border-radius:14px;color:#03624e}
+.orderIcon svg{width:23px;height:23px}
+.orderRow>svg{color:#78918b}
+.orderChip{font-size:12px;font-weight:780;display:inline-block;padding:5px 10px;border-radius:9px;background:#ebf2fb;color:#275581}
+.orderChip.green{color:#006347;background:#d9f6e8}
+.orderChip.late{background:#ffede7;color:#9c3219}
+.orderChip.amber{background:#fff1ce;color:#7b4c00}
+.deskFoot{padding:12px 25px;background:#f6f9f8;border-top:1px solid #e0e8e6}
+.deskFoot button{color:#005847;background:transparent;border:none;padding:10px}
+#orderContext,.orderInfo,#dealTotal{padding:15px 16px;margin:15px 0 8px;border-radius:13px;background:#e6f6ed;color:#073c35}
+#orderContext p,.orderInfo p{color:inherit;margin:5px 0}
+#dealTotal{background:#0a3640;color:white;line-height:1.65}
+#dealTotal b{display:block;font-size:18px}
+.orderInfo b{font-size:18px}
+.orderFact{display:flex;gap:18px;justify-content:space-between;padding:11px 0;border-bottom:1px solid #e2e9e6}
+.orderFact b{text-align:right}
+#orderError,#leadError{color:#9f3314;font-weight:750}
+.dealAdvice{background:#fff5dc;color:#674514;border-radius:12px;padding:14px;line-height:1.55}
+.orderMemo{white-space:pre-wrap}
+#dealForm .pair{align-items:end}
+#dealForm .pair label{min-width:0}
+#panel:has(#dealForm){width:min(630px,96%)}
+#heading,#deadlines{scroll-margin-top:20px}
+@media(max-width:700px){
+ .deskHero{padding:21px 16px 16px}
+ .deskHero>svg{max-width:none;right:-36px;width:230px;bottom:53px;height:91px}
+ .deskHero h1{font-size:26px;margin:6px 0 21px}
+ .deskBrand{font-size:10px;letter-spacing:.8px;max-width:55%}
+ .deskActions button{padding:10px;font-size:13px;gap:6px}
+ .deskActions button svg{width:16px}
+ .deskStats{padding:13px 0;grid-template-columns:.85fr 1.4fr 1.35fr}
+ .deskStats button{padding:0 7px;font-size:11px;text-align:center;letter-spacing:-.25px}
+ .deskStats small{font-size:10px;display:block}
+ .deskStats b{font-size:14px;letter-spacing:-.5px}
+ .deskTools{padding:13px 12px 3px;gap:7px}
+ .deskTools>*{padding:10px 6px;min-height:43px;font-size:16px}
+ .deskTools select{max-width:51%;font-size:14px}
+ .deskTools input{min-width:0}
+ .deskTools input::placeholder{font-size:13px}
+ #orderList{padding:0 14px}
+ .orderRow{grid-template-columns:minmax(0,1fr) 18px;gap:8px;padding:14px 0}
+ .orderTitle{grid-column:1;grid-row:1}.orderIcon{display:none}
+ .orderRow>svg{grid-column:2;grid-row:1}
+ .orderStage,.orderValue{grid-row:2;grid-column:1 / -1;align-self:start}
+ .orderStage{justify-self:start;max-width:48%}.orderValue{justify-self:end;max-width:51%;padding-top:3px}
+ .orderChip{font-size:11px;padding:5px 7px}
+ .orderRow small{font-size:11.5px}.orderRow b{font-size:15px}
+ .deskFoot{padding:6px;justify-content:center}
+ .deskFoot button{font-size:13px;gap:5px;min-height:44px}
+ #dealForm .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #dealForm input,#dealForm select,#dealForm textarea{font-size:16px;padding:10px 7px}
+}
+@media(max-width:390px){.deskHero>svg{width:184px;right:-31px}.deskActions button{padding:9px 8px;font-size:12px}.deskStats b{font-size:13px}.deskStats button{padding:0 5px}}
+.deskHero>svg{width:600px}
+#orderContext details{margin:9px 0 0;padding:5px 0;border:none}
+#orderContext summary{min-height:30px;padding:4px 0}
+#orderContext details::after{display:none}
+@media(max-width:700px){
+ .deskHero>svg{width:211px;right:-13px;height:89px;bottom:59px}
+ .deskTools select{width:47%;flex:none}
+ .deskTools input{flex:1}
+}
+@media(max-width:390px){.deskHero>svg{width:175px;right:-11px;height:80px}.deskTools select{font-size:13px}}
+#saleChecks:not(:empty){margin:14px 0 20px;border-radius:12px;background:#f1f7f6;padding:10px 15px}
+#saleChecks h3{margin:5px 0 10px;font-size:14px}
+#saleChecks button{background:none;border:none;border-top:1px solid #dbe6e1;border-radius:0;display:block;text-align:left;line-height:1.55;width:100%;font-size:13px;color:#07594e;padding:12px 0;overflow-wrap:anywhere}
+#salesPrompts button{background:#e1f3ec;color:#07594e}

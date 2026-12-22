@@ -57,10 +57,12 @@
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active>@[circle-plus]Registrer</button><button>@[archive]Oppfølging</button><button>@[book-open]Tips</button><button>@[building-2]Firma</button><button>@[wallet]Lønn</button><button>@[files]Maler</button><button id=moreNav aria-expanded=false>@[menu]Mer</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk">@[x]</button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
+<div id=orders hidden></div>
 <div id="deadlines" class="card" hidden aria-label="Fristkalender"></div>
 <section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden>@[rotate-ccw]Tøm skjema</button><button id=example hidden>@[sparkles]Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active>@[receipt-text]Kvittering</button><button type=button>@[file-text]Fakturagrunnlag</button></div>
+<input type=hidden name=orderId><div id=orderContext hidden></div>
 <div id=buy><label class=drop id=drop><svg viewBox="0 0 80 66" aria-hidden="true"><ellipse fill="#d3ebe0" cx="39" cy="59" rx="32" ry="4"/>
 <g transform="rotate(-7 39 35)">
 <rect x="10" y="18" width="53" height="39" rx="6" fill="#11584b"/>
@@ -122,7 +124,7 @@
 <section hidden><h1>Tips og kontroll</h1><p id=context></p>
 <div id=adviceBoard>
 <div class=card><h2>Dette bør du sjekke</h2><p id=adviceCount></p>
-<div id=adviceList></div><button id=adviceMore hidden></button>
+<div id=saleChecks></div><div id=adviceList></div><button id=adviceMore hidden></button>
 <small>Alle perioder · Beløpene viser kjøpssummen inkl. MVA. Velg et kjøp for å åpne bilaget.</small>
 <details id=taxScenario><summary>Hva kan et glemt fradrag bety?</summary>
 <p>Regneeksempel for AS med 22 % skatt i 2026. Bruk bare en dokumentert kostnad som kan trekkes fra i år og som ikke allerede er med i resultatet.</p>
@@ -132,6 +134,7 @@
 <small>Avgrenset til årets positive resultat. Ingen beregning av fremtidig skattevirkning. Endrer ikke regnskapet. <a href="https://info.altinn.no/starte-og-drive/skatt-og-avgift/skatt/skatt-for-aksjeselskap/" target=_blank rel="noopener noreferrer">Altinn ↗</a></small></details></div>
 <form class=card id=askPocket><h2>Spør Pocket</h2>
 <label>Hva lurer du på?<input id=askTopic required maxlength=300 placeholder="Kan jeg få fradrag for hjemmekontor?"></label>
+<div class=row hidden id=salesPrompts><button type=button data-prompt="Hvordan fakturerer vi provisjon fra en partner?">Provisjon</button><button type=button data-prompt="Hva må jeg huske ved innbytte av brukt maskin?">Innbytte</button><button type=button data-prompt="Hva bør jeg dokumentere ved utleie?">Utleie</button></div>
 <div class=row><button type=button data-prompt="Hvilke krav gjelder for hjemmekontor?">Hjemmekontor</button><button type=button data-prompt="Hvordan dokumenterer jeg en kundemiddag?">Kundemiddag</button><button type=button data-prompt="Hva koster bonus?">Bonus</button></div>
 <button id=askButton class=primary>Finn råd</button><small id=adviceMode>Lokalt søk i tipsbiblioteket. Sjekk vilkår og regelår med regnskapsføreren.</small>
 <div id=answer aria-live=polite></div></form></div>
@@ -179,6 +182,8 @@
 <div class=pair><label>Organisasjonsnummer<input name=org inputmode=numeric pattern="[0-9]{9}" required></label><button type=button id=brbtn style="align-self:end">Hent fra Brønnøysund</button></div>
 <p role=status id=brmsg></p>
 <label>Registrert navn<input name=firm required maxlength=100></label>
+<label>Arbeidsflyt<select name=desk><option value="">Automatisk etter firmanavn</option><option value="sales">Ordrekontor · salg og formidling</option><option value="standard">Standard regnskap</option></select></label>
+<small>Ordrekontoret er standard for PROSALE. Andre selskaper kan velge det her.</small>
 <div class=pair><label>Organisasjonsform<input name=legal placeholder="AS eller ENK"></label><label>MVA-registrert<select name=registered><option>Uavklart</option><option>Ja</option><option>Nei</option></select></label></div>
 <label>Forretningsadresse med poststed<input name=addr></label>
 <div class=pair><label>Bransje / næringskode<input name=industry></label><label>Kommune<input name=municipality></label></div>

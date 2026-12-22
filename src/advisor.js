@@ -24,6 +24,7 @@ function reviewQueue(items,c){
  return queue.sort((a,b)=>a.rank-b.rank||b.items[0].cents-a.items[0].cents)
 }
 function renderAdvice(){
+ salesAdvice()
  showScenario()
  const issues=reviewQueue(mine(),current)
  const list=$('adviceList')
@@ -91,9 +92,10 @@ $('askPocket').onsubmit=async e=>{
    finally{if(id===adviceRequest)$('askButton').disabled=false}
  }
  if(org!==current.org||id!==adviceRequest)return
- output.innerHTML='<p>'+label+' · '+esc(current.firm)+'</p>'+(matches.length?
+ const advice=salesAnswer(question)
+ output.innerHTML='<p>'+label+' · '+esc(current.firm)+'</p>'+advice+(matches.length?
    matches.slice(0,3).map(t=>bookCard(t)).join(''):
-   '<p>Jeg fant ingen sikre treff. Prøv et konkret tema, eller legg spørsmålet på bilaget til regnskapsføreren.</p>')
+   advice?'':'<p>Jeg fant ingen sikre treff. Prøv et konkret tema, eller legg spørsmålet på bilaget til regnskapsføreren.</p>')
 }
 for(const b of $('askPocket').querySelectorAll('[data-prompt]'))b.onclick=()=>{
  $('askTopic').value=b.dataset.prompt

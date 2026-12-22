@@ -293,6 +293,99 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 .goBox small{display:block;margin:10px 0;line-height:1.5}
 .goBox .goWarn{color:#972d16}
 .goBox button,.goEntry{min-height:44px;margin-top:10px;white-space:normal;max-width:100%}
+
+#orders{margin:17px 0;border:1px solid var(--l);background:white;border-radius:21px;overflow:hidden;box-shadow:0 8px 28px #14393409}
+.deskHero{isolation:isolate;background:linear-gradient(104deg,#0a1b30,#0a3040 56%,#125b62);color:white;padding:27px 32px 29px;position:relative;overflow:hidden}
+.deskHero>svg{position:absolute;right:0;bottom:0;height:100%;max-width:57%;z-index:-1}
+.deskHero h1{color:white;font-size:clamp(27px,4vw,38px);margin:3px 0 19px;letter-spacing:-1.5px;line-height:1.2}
+.deskBrand{font-size:12px;letter-spacing:1.6px;font-weight:800;color:#a7ead6;text-transform:uppercase;overflow-wrap:anywhere;max-width:64%}
+.deskActions,.deskTools,.deskFoot{display:flex;gap:10px;align-items:center}
+.deskActions button{border-color:#ffffff57;background:#15364a;color:white;min-height:45px}
+.deskActions #newOrder{background:#ffca63;color:#182d36;border-color:transparent}
+.deskStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #e2ebe8;padding:19px 0}
+.deskStats button{padding:0 12px 0 30px;border:none;border-radius:0;display:block;text-align:left;color:#546864;font-size:13px}
+.deskStats button+button{border-left:1px solid #dfeae5}
+.deskStats b{display:block;font-weight:800;letter-spacing:-.8px;color:#123a37;font-size:clamp(18px,2vw,26px);margin-top:3px;overflow-wrap:anywhere}
+.deskStats small,.orderRow small{color:#597069;font-weight:550;font-size:12px}
+.deskTools{padding:18px 28px 10px;justify-content:space-between;gap:14px}
+.deskTools>*{margin:0;font-size:14px;padding:11px 12px;font-weight:700}
+.deskTools input{max-width:340px;font-weight:500;background:#f5f8f8}
+.deskTools select{width:auto}
+#orderList{padding:0 29px}
+#orderList>p{padding:12px 0 20px;max-width:560px;line-height:1.6}
+.orderRow{display:grid;width:100%;grid-template-columns:46px minmax(0,1.9fr) minmax(132px,1fr) minmax(125px,.8fr) 22px;text-align:left;gap:16px;padding:16px 0;align-items:center;border:0;border-radius:0;overflow-wrap:anywhere}
+.orderRow:hover{background:#f5faf8;filter:none}
+.orderRow+.orderRow{border-top:1px solid #e8efec}
+.orderRow b{font-size:16px;letter-spacing:-.25px;line-height:1.4}
+.orderRow small{display:block;margin-top:4px}
+.orderValue{text-align:right}
+.orderIcon{display:grid;place-items:center;background:#e7f4ef;width:46px;height:46px;border-radius:14px;color:#03624e}
+.orderIcon svg{width:23px;height:23px}
+.orderRow>svg{color:#78918b}
+.orderChip{font-size:12px;font-weight:780;display:inline-block;padding:5px 10px;border-radius:9px;background:#ebf2fb;color:#275581}
+.orderChip.green{color:#006347;background:#d9f6e8}
+.orderChip.late{background:#ffede7;color:#9c3219}
+.orderChip.amber{background:#fff1ce;color:#7b4c00}
+.deskFoot{padding:12px 25px;background:#f6f9f8;border-top:1px solid #e0e8e6}
+.deskFoot button{color:#005847;background:transparent;border:none;padding:10px}
+#orderContext,.orderInfo,#dealTotal{padding:15px 16px;margin:15px 0 8px;border-radius:13px;background:#e6f6ed;color:#073c35}
+#orderContext p,.orderInfo p{color:inherit;margin:5px 0}
+#dealTotal{background:#0a3640;color:white;line-height:1.65}
+#dealTotal b{display:block;font-size:18px}
+.orderInfo b{font-size:18px}
+.orderFact{display:flex;gap:18px;justify-content:space-between;padding:11px 0;border-bottom:1px solid #e2e9e6}
+.orderFact b{text-align:right}
+#orderError,#leadError{color:#9f3314;font-weight:750}
+.dealAdvice{background:#fff5dc;color:#674514;border-radius:12px;padding:14px;line-height:1.55}
+.orderMemo{white-space:pre-wrap}
+#dealForm .pair{align-items:end}
+#dealForm .pair label{min-width:0}
+#panel:has(#dealForm){width:min(630px,96%)}
+#heading,#deadlines{scroll-margin-top:20px}
+@media(max-width:700px){
+ .deskHero{padding:21px 16px 16px}
+ .deskHero>svg{max-width:none;right:-36px;width:230px;bottom:53px;height:91px}
+ .deskHero h1{font-size:26px;margin:6px 0 21px}
+ .deskBrand{font-size:10px;letter-spacing:.8px;max-width:55%}
+ .deskActions button{padding:10px;font-size:13px;gap:6px}
+ .deskActions button svg{width:16px}
+ .deskStats{padding:13px 0;grid-template-columns:.85fr 1.4fr 1.35fr}
+ .deskStats button{padding:0 7px;font-size:11px;text-align:center;letter-spacing:-.25px}
+ .deskStats small{font-size:10px;display:block}
+ .deskStats b{font-size:14px;letter-spacing:-.5px}
+ .deskTools{padding:13px 12px 3px;gap:7px}
+ .deskTools>*{padding:10px 6px;min-height:43px;font-size:16px}
+ .deskTools select{max-width:51%;font-size:14px}
+ .deskTools input{min-width:0}
+ .deskTools input::placeholder{font-size:13px}
+ #orderList{padding:0 14px}
+ .orderRow{grid-template-columns:minmax(0,1fr) 18px;gap:8px;padding:14px 0}
+ .orderTitle{grid-column:1;grid-row:1}.orderIcon{display:none}
+ .orderRow>svg{grid-column:2;grid-row:1}
+ .orderStage,.orderValue{grid-row:2;grid-column:1 / -1;align-self:start}
+ .orderStage{justify-self:start;max-width:48%}.orderValue{justify-self:end;max-width:51%;padding-top:3px}
+ .orderChip{font-size:11px;padding:5px 7px}
+ .orderRow small{font-size:11.5px}.orderRow b{font-size:15px}
+ .deskFoot{padding:6px;justify-content:center}
+ .deskFoot button{font-size:13px;gap:5px;min-height:44px}
+ #dealForm .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #dealForm input,#dealForm select,#dealForm textarea{font-size:16px;padding:10px 7px}
+}
+@media(max-width:390px){.deskHero>svg{width:184px;right:-31px}.deskActions button{padding:9px 8px;font-size:12px}.deskStats b{font-size:13px}.deskStats button{padding:0 5px}}
+.deskHero>svg{width:600px}
+#orderContext details{margin:9px 0 0;padding:5px 0;border:none}
+#orderContext summary{min-height:30px;padding:4px 0}
+#orderContext details::after{display:none}
+@media(max-width:700px){
+ .deskHero>svg{width:211px;right:-13px;height:89px;bottom:59px}
+ .deskTools select{width:47%;flex:none}
+ .deskTools input{flex:1}
+}
+@media(max-width:390px){.deskHero>svg{width:175px;right:-11px;height:80px}.deskTools select{font-size:13px}}
+#saleChecks:not(:empty){margin:14px 0 20px;border-radius:12px;background:#f1f7f6;padding:10px 15px}
+#saleChecks h3{margin:5px 0 10px;font-size:14px}
+#saleChecks button{background:none;border:none;border-top:1px solid #dbe6e1;border-radius:0;display:block;text-align:left;line-height:1.55;width:100%;font-size:13px;color:#07594e;padding:12px 0;overflow-wrap:anywhere}
+#salesPrompts button{background:#e1f3ec;color:#07594e}
 </style>
 <div id="onboarding">
   <div class="between welcome"><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><span class="testTag">Testversjon</span></div>
@@ -351,10 +444,12 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <div id="workspace" hidden><header><div class=top><div class=logo><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00614f" d="M2 5 20 14 38 5v20q0 4-4 6L20 38 6 31q-4-2-4-6Z"/><path fill="#6ad3a7" d="M2 5 20 14v16L2 20Z"/><path fill="#219879" d="m38 5-18 9v16l18-10Z"/><path fill="#efb65b" d="m11 5 9-4 9 4-9 4Z"/></svg>Pocket-regnskap</div><nav aria-label="Hovedmeny"><button class=active><svg aria-hidden="true"    class="lucide lucide-circle-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <circle cx="12" cy="12" r="10" />   <path d="M8 12h8" />   <path d="M12 8v8" /> </svg> Registrer</button><button><svg aria-hidden="true"    class="lucide lucide-archive"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="20" height="5" x="2" y="3" rx="1" />   <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />   <path d="M10 12h4" /> </svg> Oppfølging</button><button><svg aria-hidden="true"    class="lucide lucide-book-open"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12 5v16" />   <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /> </svg> Tips</button><button><svg aria-hidden="true"    class="lucide lucide-building-2"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M10 12h4" />   <path d="M10 8h4" />   <path d="M14 21v-3a2 2 0 0 0-4 0v3" />   <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />   <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /> </svg> Firma</button><button><svg aria-hidden="true"    class="lucide lucide-wallet"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />   <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg> Lønn</button><button><svg aria-hidden="true"    class="lucide lucide-files"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />   <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />   <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /> </svg> Maler</button><button id=moreNav aria-expanded=false><svg aria-hidden="true"    class="lucide lucide-menu"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M4 5h16" />   <path d="M4 12h16" />   <path d="M4 19h16" /> </svg> Mer</button></nav><div class=switch><span aria-hidden=true id=initials></span><select id=company aria-label="Velg selskap"></select></div></div></header>
 <div id=toast role=status hidden></div><dialog id=panel aria-labelledby=panelTitle><div class=between><h2 id=panelTitle></h2><button id=closePanel aria-label="Lukk"><svg aria-hidden="true"    class="lucide lucide-x"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M18 6 6 18" />   <path d="m6 6 12 12" /> </svg> </button></div><div id=panelBody></div></dialog><main>
 <div class=between id=sessionBar><small id=sessionStatus>Demo · delt nettleser · kun testdata</small><button id=logout hidden>Logg ut</button></div>
+<div id=orders hidden></div>
 <div id="deadlines" class="card" hidden aria-label="Fristkalender"></div>
 <section><div class="intro between"><div><h1 id=heading>Ny registrering</h1><p><span id=activeName></span><span id=testmode>Testdata</span></p></div><button id=clearDraft hidden><svg aria-hidden="true"    class="lucide lucide-rotate-ccw"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />   <path d="M3 3v5h5" /> </svg> Tøm skjema</button><button id=example hidden><svg aria-hidden="true"    class="lucide lucide-sparkles"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />   <path d="M20 2v4" />   <path d="M22 4h-4" />   <circle cx="4" cy="20" r="2" /> </svg> Prøv AI-leser</button></div>
 <div class=grid><form id=entry class=card>
 <div class=tabs><button type=button class=active><svg aria-hidden="true"    class="lucide lucide-receipt-text"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M13 16H8" />   <path d="M14 8H8" />   <path d="M16 12H8" />   <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /> </svg> Kvittering</button><button type=button><svg aria-hidden="true"    class="lucide lucide-file-text"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />   <path d="M14 2v5a1 1 0 0 0 1 1h5" />   <path d="M10 9H8" />   <path d="M16 13H8" />   <path d="M16 17H8" /> </svg> Fakturagrunnlag</button></div>
+<input type=hidden name=orderId><div id=orderContext hidden></div>
 <div id=buy><label class=drop id=drop><svg viewBox="0 0 80 66" aria-hidden="true"><ellipse fill="#d3ebe0" cx="39" cy="59" rx="32" ry="4"/>
 <g transform="rotate(-7 39 35)">
 <rect x="10" y="18" width="53" height="39" rx="6" fill="#11584b"/>
@@ -416,7 +511,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <section hidden><h1>Tips og kontroll</h1><p id=context></p>
 <div id=adviceBoard>
 <div class=card><h2>Dette bør du sjekke</h2><p id=adviceCount></p>
-<div id=adviceList></div><button id=adviceMore hidden></button>
+<div id=saleChecks></div><div id=adviceList></div><button id=adviceMore hidden></button>
 <small>Alle perioder · Beløpene viser kjøpssummen inkl. MVA. Velg et kjøp for å åpne bilaget.</small>
 <details id=taxScenario><summary>Hva kan et glemt fradrag bety?</summary>
 <p>Regneeksempel for AS med 22 % skatt i 2026. Bruk bare en dokumentert kostnad som kan trekkes fra i år og som ikke allerede er med i resultatet.</p>
@@ -426,6 +521,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <small>Avgrenset til årets positive resultat. Ingen beregning av fremtidig skattevirkning. Endrer ikke regnskapet. <a href="https://info.altinn.no/starte-og-drive/skatt-og-avgift/skatt/skatt-for-aksjeselskap/" target=_blank rel="noopener noreferrer">Altinn ↗</a></small></details></div>
 <form class=card id=askPocket><h2>Spør Pocket</h2>
 <label>Hva lurer du på?<input id=askTopic required maxlength=300 placeholder="Kan jeg få fradrag for hjemmekontor?"></label>
+<div class=row hidden id=salesPrompts><button type=button data-prompt="Hvordan fakturerer vi provisjon fra en partner?">Provisjon</button><button type=button data-prompt="Hva må jeg huske ved innbytte av brukt maskin?">Innbytte</button><button type=button data-prompt="Hva bør jeg dokumentere ved utleie?">Utleie</button></div>
 <div class=row><button type=button data-prompt="Hvilke krav gjelder for hjemmekontor?">Hjemmekontor</button><button type=button data-prompt="Hvordan dokumenterer jeg en kundemiddag?">Kundemiddag</button><button type=button data-prompt="Hva koster bonus?">Bonus</button></div>
 <button id=askButton class=primary>Finn råd</button><small id=adviceMode>Lokalt søk i tipsbiblioteket. Sjekk vilkår og regelår med regnskapsføreren.</small>
 <div id=answer aria-live=polite></div></form></div>
@@ -473,6 +569,8 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #00
 <div class=pair><label>Organisasjonsnummer<input name=org inputmode=numeric pattern="[0-9]{9}" required></label><button type=button id=brbtn style="align-self:end">Hent fra Brønnøysund</button></div>
 <p role=status id=brmsg></p>
 <label>Registrert navn<input name=firm required maxlength=100></label>
+<label>Arbeidsflyt<select name=desk><option value="">Automatisk etter firmanavn</option><option value="sales">Ordrekontor · salg og formidling</option><option value="standard">Standard regnskap</option></select></label>
+<small>Ordrekontoret er standard for PROSALE. Andre selskaper kan velge det her.</small>
 <div class=pair><label>Organisasjonsform<input name=legal placeholder="AS eller ENK"></label><label>MVA-registrert<select name=registered><option>Uavklart</option><option>Ja</option><option>Nei</option></select></label></div>
 <label>Forretningsadresse med poststed<input name=addr></label>
 <div class=pair><label>Bransje / næringskode<input name=industry></label><label>Kommune<input name=municipality></label></div>
@@ -586,13 +684,14 @@ function openBooks(user){
  if(protectedMode)return loadSecure()
  let req
  const failed=()=>profileError('Regnskapet kunne ikke åpnes. Kontroller at nettleseren tillater lokal lagring, og prøv igjen.')
- try{req=indexedDB.open('pocket-no',2)}catch{return failed()}
- req.onupgradeneeded=()=>{for(let k of ['firms','entries','wages'])if(!req.result.objectStoreNames.contains(k))req.result.createObjectStore(k,{keyPath:'id'})}
+ try{req=indexedDB.open('pocket-no',3)}catch{return failed()}
+ req.onupgradeneeded=()=>{for(let k of ['firms','entries','wages','orders'])if(!req.result.objectStoreNames.contains(k))req.result.createObjectStore(k,{keyPath:'id'})}
  req.onerror=failed
  req.onsuccess=async()=>{
   try{
    db=req.result
    companies.push(...await dbop('firms',s=>s.getAll()))
+   deals=await dbop('orders',s=>s.getAll())
    rows=await readEntries()
    wages=await dbop('wages',s=>s.getAll())
    newPay();ready=true;switchFirm(companies.at(-1))
@@ -1298,9 +1397,9 @@ function expandMenu(open){
 }
 $('moreNav').onclick=()=>expandMenu($('moreNav').getAttribute('aria-expanded')!=='true')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')expandMenu(false)})
-function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
+function page(i){expandMenu(false);if(protectedMode&&!inBook())i=3;else if(protectedMode&&i===2&&!['eier','regnskap'].includes(books[current.org].role))i=3;else if(protectedMode&&i===5&&books[current.org].role==='registrer')i=1;else if(protectedMode&&books[current.org].role==='lonn'&&[0,1].includes(i))i=4;if(i===4&&!canPayroll())i=5;renderOrders(i);renderCalendar(i);if(i===5)hub();if(!i)draw();nav.forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);nav.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1)archive();if(i===3){portfolio();settings()}if(i===4)wagePage();if(i===2){renderAdvice();tipsPage()}window.scrollTo(0,0)}
 nav.forEach((b,i)=>b.onclick=()=>page(i))
-function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
+function reset(s){stopReading();clearBrreg();editedDate=false;paymentEdited=false;$('brDetails').open=false;$('scanRaw').open=false;sales=s;editing='';attachment=null;f.reset();v.orderId.value='';v.date.value=today();tabs.forEach((b,i)=>(b.classList.toggle('active',!!i===s),b.setAttribute('aria-pressed',!!i===s)));$('buy').hidden=$('payment').hidden=s;$('sale').hidden=!s;$('sale').querySelectorAll('input').forEach(a=>a.required=s);$('partyLabel').textContent=s?'Kunde':'Leverandør';v.party.placeholder=s?'Kundens navn':'F.eks. Elkjøp';$('amountLabel').textContent=s?'Beløp ekskl. MVA (kr)':'Beløp inkl. MVA (kr)';v.note.placeholder=s?'Hva leverte du? Oppgi antall eller timer og pris.':'Hva kjøpte du, og hva skal det brukes til?';$('notice').textContent='';draw()}
 const parked=new Map(),draftKey=type=>current.org+'/'+type
 function snapshot(){
  return {editing,attachment,editedDate,paymentEdited,registryInfo,fields:[...f.querySelectorAll('input:not([type=file]),textarea,select')].map(el=>[el.name,el.type==='checkbox'?el.checked:el.value])}
@@ -1357,6 +1456,7 @@ function drawState(a){
  $('payerRow').hidden=sales||a.pay!=='Privat utlegg'
  v.payer.required=!$('payerRow').hidden
  $('destination').textContent='Lagrer i '+current.firm
+ orderContext(a)
  const prompt=!sales&&(/restaurant|servering|lunsj|middag|representasjon/.test(a.note.toLowerCase())?'Hvem deltok og hva var formålet? Oppgi navn og firma i beskrivelsen.':/verktøy|inventar|laptop|maskin/i.test(a.note)?'Hva skal utstyret brukes til, og hvor lenge forventer du å bruke det?':/hotell|flybillett|taxi/i.test(a.note)?'Hvem reiste, hvor og i hvilket oppdrag?':'')
  $('contextPrompt').hidden=!prompt
  $('contextPrompt').textContent=prompt||''
@@ -1389,7 +1489,7 @@ $('example').onclick=()=>{
 }
 const categories=[[/programvare|lisens|adobe|microsoft|software|chatgpt/,'6420 Leie av datasystemer'],[/papir|blekk|kontorrekvisita|penn|toner/,'6800 Kontorrekvisita'],[/markedsføring|annonse|reklame/,'7320 Reklame'],[/regnskapsfør|regnskapstjen/,'6700 Revisjon og regnskap'],[/internett|bredbånd|mobilabonnement|telefoni/,'6900 Telefon og internett'],[/porto|frimerke/,'6940 Porto'],[/verktøy|drill/,'6500 Verktøy'],[/skjerm|datamaskin|laptop|\bpc\b|tastatur|stol|skrivebord/,'6540 Inventar'],[/hotell|flybillett|togbillett|taxi|reise/,'7140 Reisekostnad'],[/husleie|kontorleie/,'6300 Leie av lokaler']]
 function calc(){
-let x=Object.fromEntries(new FormData(f));delete x.file;if(sales||x.pay!=='Privat utlegg')delete x.payer;else x.payer=x.payer.trim()
+let x=Object.fromEntries(new FormData(f));delete x.file;if(!x.orderId)delete x.orderId;if(sales||x.pay!=='Privat utlegg')delete x.payer;else x.payer=x.payer.trim()
 let raw=x.amount.replace(/\s/g,'').replace(',','.'),amount=/^\d{1,10}(\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):0
 v.amount.setCustomValidity(amount?'':'Oppgi et positivt beløp med maks to desimaler.')
 v.due.setCustomValidity(sales&&x.due<x.date?'Fristen må være etter eller lik datoen.':'')
@@ -1449,7 +1549,7 @@ if(!sales&&!meal&&r&&!use&&!ok)warn('Bruttobeløp','Ingen MVA er trukket fra i f
 return {...x,reader:scan?{source:scan.source,warnings:scan.warnings,block:scan.block,splitRates:scan.splitRates}:null,registryInfo,confirmed:!!use,org:current.org,firm:current.firm,sales,attachment,cents:amount,gross,tax,lines,advice}}
 function draw(){let a=calc();drawState(a);$('filename').textContent=attachment?.name||'Last opp kvittering';$('files').hidden=!attachment;$('total').textContent=sales&&(a.rate===''||+a.rate&&!a.confirmed)?'Uavklart':money(a.gross);$('vat').textContent=a.rate===''?'–':money(a.tax);$('lines').innerHTML=!a.cents?'<p class="guide">Fyll inn beløp og beskrivelse for å se forslag til debet og kredit.</p>':a.lines.length?a.lines.map(([d,k,c])=>'<div class=line><span>'+esc(k.replace('Bank / firmakort (debet)','Bank / debetkort'))+'</span><span class=side>'+d+'</span><b>'+money(c)+'</b></div>').join(''):'<p>Avklar MVA før kontering.</p>';$('alerts').innerHTML=a.advice.map(t=>tip(t,true)).join('');$('tips').innerHTML=related(a.note)+(matchBook(a.note).length?'':extra.filter(t=>t[4]?.test(a.note.toLowerCase())).map(card).join('')+tip(sales?5:0));$('save').disabled=!ready||!!scans.get(attachment)?.pending;$('save').childNodes[1].textContent=editing?'Lagre endringer':'Legg i arkivet'}
 f.oninput=e=>{if(['rate','pay','note','amount','date','party','supplierOrg','customer'].includes(e.target.name))v.confirmed.checked=false;draw()}
-f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(scans.get(attachment)?.pending)return;if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
+f.onsubmit=async e=>{e.preventDefault();let a=calc();if(a.lines.reduce((z,[d,k,n])=>z+(d==='Debet'?n:-n),0)!==0)return alert('Ubalansert forslag.');if(scans.get(attachment)?.pending)return;if(a.orderId&&!validOrderEntry(a))return;if(!a.party.trim()||!a.note.trim())return alert('Fyll ut navn og beskrivelse.');a.id=editing||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));a.updated=Date.now();if($('save').disabled)return
 $('save').disabled=true
 try{await writeEntry(a)}catch{return alert('Kunne ikke lagre. Sjekk vedlegget og ledig lagringsplass.')}finally{$('save').disabled=false}
 rows=[a,...rows.filter(x=>x.id!==a.id)];if(current.org===a.org){reset(false);clearSearch();page(1);toast('Lagret i arkivet · '+a.party)}else drafts.delete(a.org)}
@@ -1498,8 +1598,9 @@ const notes=checks(a,all,current)
  edit.hidden=protectedMode&&books[a.org]?.role==='registrer'&&a.author!==identity.user
 edit.onclick=()=>{if(!mayReplace(a.sales))return;swap(a.sales);reset(a.sales);editing=a.id;attachment=a.attachment;editedDate=true;paymentEdited=true;restoreRegistry(a.registryInfo)
 if(attachment&&a.reader)scans.set(attachment,{...a.reader,message:'Lagret bilag · kontroller feltene mot originalen'})
-for(let k of ['supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
+for(let k of ['orderId','supplierOrg','party','date','amount','rate','pay','note','customer','delivery','place','due','reference','question','payer'])v[k].value=a[k]??"";v.confirmed.checked=a.confirmed&&!a.reconfirm;draw();page(0)}
 del.onclick=async()=>{if(confirm('Slette registreringen og eventuelt vedlegg fra arkivet?')){await dbop('entries',s=>s.delete(a.id));rows=rows.filter(x=>x.id!==a.id);if(editing===a.id)reset(false);for(const [k,d] of parked)if(d.editing===a.id)parked.delete(k);archive()}}
+orderArchive(item,a,edit,del)
 goEntry(item,a,edit,del)
 addReview(item,'entries',a,entryBlock(a,current,false)?[entryBlock(a,current,false)]:[])
 $('list').append(item)}
@@ -1516,7 +1617,7 @@ function filterRows(all){
  select.replaceChildren(...['',...months].map(m=>new Option(monthName(m),m)))
  select.value=months.includes(prev)?prev:''
  const search=$('findEntry').value.toLowerCase().trim(),mode=$('filterState').value
- const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
+ const shown=all.filter(a=>(!mode||(mode==='review'?checks(a,all,current).length:mode==='sale'?a.sales:mode==='buy'?!a.sales:stage(a)===mode))&&a.date.startsWith(select.value)&&[a.id,orderSearch(a),a.note,a.party,a.reference,a.payer,a.question,a.review?.comment].join(' ').toLowerCase().includes(search))
  $('matches').textContent=all.length&&all.length!==shown.length?(shown.length?'Viser '+shown.length+' av '+all.length:'Ingen treff. Prøv et annet søk eller filter.'):''
  return shown
 }
@@ -1570,6 +1671,7 @@ const receipt=books[c.org]?.go?.[a.id]
 if(receipt)report.push('PowerOffice Demo · '+a.id+' · '+goLabel(receipt)+' · '+(receipt.uid||'ukjent ID')+' · Sjekk Go før eventuell ny registrering.')
 if(warnings)review.push(a.date+' · '+a.party+' · '+a.id+' – '+warnings)
 report.push('','---------------------------------',reviewLabel(a),a.payer?'Utlegg · '+a.payer:'',a.question||'',a.review?.comment||'',type+' · '+a.date+' · '+a.id,a.party+' '+a.customer, a.supplierOrg?'Leverandørens org.nr.: '+a.supplierOrg:'',a.registryInfo?'Brreg ved kontroll: '+a.registryInfo.name+' · '+a.registryInfo.id+' · '+(a.registryInfo.checkedAt||'')+' · MVA-registrert: '+(a.registryInfo.vat===true?'Ja':a.registryInfo.vat===false?'Nei':'Uavklart'):'',a.reader?.source?'Avlest med '+a.reader.source+' · kontroller originalen':'','Referanse: '+(a.reference||'ikke oppgitt'),a.note,(hold?'Avventer avklaring':manualAllocation(a)?'Godkjent MVA-fradrag '+money(a.review.allocation.tax):a.confirmed?'Netto '+money(a.gross-a.tax)+' · MVA '+money(a.tax)+' · Totalt '+money(a.gross):'MVA ikke skilt ut'),a.sales?'Levering: '+a.delivery+' '+a.place+' · Frist: '+a.due:'Betaling: '+a.pay,money(a.cents)+(a.sales?' ekskl.':' inkl.')+' MVA · Sats: '+(manualAllocation(a)?'se fordeling i CSV':a.rate?a.rate+' %':'uavklart')+' · MVA bekreftet: '+(!hold&&(manualAllocation(a)||a.confirmed)?'ja':'nei'),name,...(hold?[]:posting).map(([d,k,n])=>d+' '+k+' '+money(n)),warnings)
+if(a.orderId)report.push(orderSearch(a))
 if(a.history?.length)files['historikk/'+a.id+'.txt']=fflate.strToU8(historyText(a))
 for(let [d,k,n,rate] of posting.length&&!hold?posting:[['','Avventer avklaring',0]])csv.push([a.id,c.firm,c.org,a.date,type,a.party,a.supplierOrg||'',a.note,hold||grossReview(a)?'':(rate??a.rate),k,d==='Debet'?decimal(n):'',d==='Kredit'?decimal(n):'',name,warnings,reviewLabel(a)])
 }
@@ -1579,6 +1681,7 @@ const questions=all.flatMap(a=>{
  if(!a.question&&!selected.length&&!a.review?.comment)return []
  return ['',a.date+' · '+a.party+' · '+a.id,a.question||'',...selected,a.review?.comment||'']
 })
+orderExport(files,c,all)
 if(chosen(c).length||questions.length)files['Sjekkliste.txt']=fflate.strToU8([consultText(c),'','BILAG I VALGT PERIODE',...questions].join('\r\n'))
 files['Avklaringer.txt']=fflate.strToU8(review.join('\r\n'));files['Les meg.txt']=fflate.strToU8(report.join('\r\n'))
 files['Forslag.csv']=fflate.strToU8('\uFEFF'+csv.map(row=>row.map(s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+String(s).replaceAll('"','""')+'"').join(';')).join('\r\n'))
@@ -1593,11 +1696,13 @@ window.addEventListener('focus',async()=>{
  const firms=await dbop('firms',s=>s.getAll())
  companies=[companies[0],...firms];menu()
  rows=await readEntries()
+ deals=await dbop('orders',s=>s.getAll())
+ renderOrders(nav.findIndex(b=>b.classList.contains('active')))
  wages=await dbop('wages',s=>s.getAll());if(nav[4].classList.contains('active'))wagePage();if(nav[3].classList.contains('active'))portfolio()
  if(nav[1].classList.contains('active'))archive()
  draw()
 })
-window.addEventListener('beforeunload',e=>{if(leaving)return;if(dirty(snapshot())||[...parked.values()].some(dirty)||wageDirty()||[...drafts.values()].some(d=>d.attachment||d.fields.some(([k,a])=>['party','amount','note','reference','customer','delivery','place','due','rate'].includes(k)&&a))||[...payDrafts.values()].some(d=>d[1].emp)){e.preventDefault();e.returnValue=true}})
+window.addEventListener('beforeunload',e=>{if(leaving)return;if(orderDirty||dirty(snapshot())||[...parked.values()].some(dirty)||wageDirty()||[...drafts.values()].some(d=>d.attachment||d.fields.some(([k,a])=>['party','amount','note','reference','customer','delivery','place','due','rate'].includes(k)&&a))||[...payDrafts.values()].some(d=>d[1].emp)){e.preventDefault();e.returnValue=true}})
 profile.addEventListener('invalid',e=>{let box=e.target.closest('details');if(box)box.open=true},true)
 // WebAuthn sends a public key or a signed response. Biometrics stay on the device.
 function asBytes(value){
@@ -1896,6 +2001,7 @@ function loadSecure(){
  for(const b of identity.books){
    const c=b.firm
    books[c.org]=b
+   deals.push(...(b.orders||[]))
    companies.push(c)
    for(const a of b.entries){
      const f=a.attachment
@@ -2383,6 +2489,7 @@ function reviewQueue(items,c){
  return queue.sort((a,b)=>a.rank-b.rank||b.items[0].cents-a.items[0].cents)
 }
 function renderAdvice(){
+ salesAdvice()
  showScenario()
  const issues=reviewQueue(mine(),current)
  const list=$('adviceList')
@@ -2450,9 +2557,10 @@ $('askPocket').onsubmit=async e=>{
    finally{if(id===adviceRequest)$('askButton').disabled=false}
  }
  if(org!==current.org||id!==adviceRequest)return
- output.innerHTML='<p>'+label+' · '+esc(current.firm)+'</p>'+(matches.length?
+ const advice=salesAnswer(question)
+ output.innerHTML='<p>'+label+' · '+esc(current.firm)+'</p>'+advice+(matches.length?
    matches.slice(0,3).map(t=>bookCard(t)).join(''):
-   '<p>Jeg fant ingen sikre treff. Prøv et konkret tema, eller legg spørsmålet på bilaget til regnskapsføreren.</p>')
+   advice?'':'<p>Jeg fant ingen sikre treff. Prøv et konkret tema, eller legg spørsmålet på bilaget til regnskapsføreren.</p>')
 }
 for(const b of $('askPocket').querySelectorAll('[data-prompt]'))b.onclick=()=>{
  $('askTopic').value=b.dataset.prompt
@@ -2618,6 +2726,384 @@ function goEntry(el,item,edit,del){
    button.onclick=()=>goAction(item,'goPreview',{},button)
  }
  el.append(button)
+}
+
+// The order book contains commercial estimates, never journal entries.
+let deals=[],orderDirty=false,deskOrg='',deskMode='open',deskQuery='',deskLimit=5
+const orderKinds={
+ new:'Ny maskin',used:'Brukt maskin',tools:'Redskap',rent:'Utleie',parts:'Deler og dekk',
+ care:'Vask og vedlikehold',consult:'KI og rådgivning',web:'Nettside',finance:'Finans og forsikring',other:'Annet'
+}
+const orderStates={lead:'Forespørsel',quote:'Tilbud',confirmed:'Bekreftet',preparing:'Klargjøring',transit:'På vei',delivered:'Levert',lost:'Avsluttet uten salg'}
+const orderAdvice={
+ new:'Oppgi serienummer, redskap, frakt og hva som følger med. Dokumenter overlevering og hvem som skal faktureres ved leasing.',
+ used:'Legg ved kjøpsavtale, timer og serienummer. Hold innbytte adskilt fra salget. Avklar MVA og eventuell avansemetode før fakturering.',
+ tools:'Noter maskinmodell, feste og hydraulikk. Spesifiser redskap og montering i leveransen.',
+ rent:'Klargjør hvem som er utleier. Dokumenter leieperioden, avtalt antall døgn, levering, retur og eventuelle tillegg.',
+ parts:'Noter delenummer eller dekkdimensjon og maskinmodell. Kontroller hvem som fakturerer og hvem som dekker frakt.',
+ care:'Angi mengde, enhet og frakt. Kontroller om leverandøren fakturerer kunden direkte.',
+ consult:'Legg ved timeliste, avtalt sats og godkjent leveranse. Skill timer og viderefakturerte utlegg.',
+ web:'Avklar milepæler, godkjent levering og eventuell løpende drift. Skill engangspris fra abonnement.',
+ finance:'Få regnskapsfører til å skille eventuell unntatt formidling fra avgiftspliktig rådgivning. Ikke legg inn kundens finansielle opplysninger.',
+ other:'Dokumenter hva som er levert, prisen, avtalen og hvem som er fakturamottaker.'
+}
+function orderAccess(org=current.org){return !protectedMode||['eier','regnskap'].includes(books[org]?.role)}
+function hasDesk(c=current){return orderAccess(c.org)&&(c.desk==='sales'||(!c.desk&&/^prosale\b/i.test(c.firm.trim())))}
+function accountOrders(org=current.org){return deals.filter(d=>d.org===org)}
+function linkedOrder(a){return a.orderId&&deals.find(d=>d.org===a.org&&d.id===a.orderId)}
+function orderSale(d){return rows.find(a=>a.org===d.org&&a.orderId===d.id&&a.sales)}
+function netOrder(d){
+ const basis=d.unit*d.qty
+ if(d.model==='direct')return basis+d.freight
+ if(d.model==='fixed')return d.fee
+ // Whole øre, with rates in hundredths of a percent. Round only once.
+ return Number((BigInt(basis)*BigInt(d.fee)+5000n)/10000n)
+}
+function kroner(n){return (n/100).toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr'}
+function orderDecimal(n){return String(n/100).replace('.',',')}
+function orderDescription(d){
+ const base=orderKinds[d.kind]+' · '+d.product+(d.serial?' · '+d.serial:'')
+ if(d.model==='fixed')return 'Avtalt provisjon · '+base+' · '+d.ref
+ const price=kroner(d.unit*d.qty)
+ if(d.model==='percent')return 'Provisjon '+orderDecimal(d.fee)+' % av '+price+' · '+base+' · '+d.ref
+ return base+' · '+d.qty+' × '+kroner(d.unit)+(d.freight?' · Frakt '+kroner(d.freight):'')
+}
+function orderSearch(a){
+ const d=linkedOrder(a)
+ return d?[d.ref,d.client,orderDescription(d),d.partner,d.invoice].filter(Boolean).join(' · '):''
+}
+function nextOrderRef(){
+ const refs=new Set(accountOrders().map(d=>d.ref))
+ let n=1001
+ while(refs.has('PS-'+n))n++
+ return 'PS-'+n
+}
+function orderState(d){
+ const sale=orderSale(d)
+ if(d.paid||d.status==='lost')return ['closed',d.paid?'Betalt':'Avsluttet',d.paid,'green']
+ if(d.invoice)return ['unpaid',sale?.due<osloDate()?'Forfalt':'Fakturert',sale?.due,'amber']
+ if(sale)return ['draft',stages[stage(sale)],'','blue']
+ if(d.status==='delivered')return ['ready','Til fakturering','','green']
+ return ['active',orderStates[d.status],d.follow||d.day,'blue']
+}
+const orderIcons={new:'<svg aria-hidden="true"    class="lucide lucide-truck"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />   <path d="M15 18H9" />   <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />   <circle cx="17" cy="18" r="2" />   <circle cx="7" cy="18" r="2" /> </svg> ',used:'<svg aria-hidden="true"    class="lucide lucide-truck"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />   <path d="M15 18H9" />   <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />   <circle cx="17" cy="18" r="2" />   <circle cx="7" cy="18" r="2" /> </svg> ',rent:'<svg aria-hidden="true"    class="lucide lucide-calendar-range"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect x="3" y="3" width="18" height="18" rx="2" />   <path d="M16 2v3" />   <path d="M3 9h18" />   <path d="M8 2v3" />   <path d="M17 13h-6" />   <path d="M13 17H7" />   <path d="M7 13h.01" />   <path d="M17 17h.01" /> </svg> ',parts:'<svg aria-hidden="true"    class="lucide lucide-settings"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />   <circle cx="12" cy="12" r="3" /> </svg> ',tools:'<svg aria-hidden="true"    class="lucide lucide-wrench"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /> </svg> ',care:'<svg aria-hidden="true"    class="lucide lucide-droplets"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" />   <path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /> </svg> ',web:'<svg aria-hidden="true"    class="lucide lucide-monitor"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="20" height="14" x="2" y="3" rx="2" />   <line x1="8" x2="16" y1="21" y2="21" />   <line x1="12" x2="12" y1="17" y2="21" /> </svg> ',consult:'<svg aria-hidden="true"    class="lucide lucide-briefcase"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />   <rect width="20" height="14" x="2" y="6" rx="2" /> </svg> ',finance:'<svg aria-hidden="true"    class="lucide lucide-landmark"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M10 18v-7" />   <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />   <path d="M14 18v-7" />   <path d="M18 18v-7" />   <path d="M3 22h18" />   <path d="M6 18v-7" /> </svg> ',other:'<svg aria-hidden="true"    class="lucide lucide-package"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />   <path d="M12 22V12" />   <polyline points="3.29 7 12 12 20.71 7" />   <path d="m7.5 4.27 9 5.15" /> </svg> '}
+function renderOrders(i){
+ const box=$('orders')
+ box.hidden=i!==0||!hasDesk()
+ if(box.hidden){box.replaceChildren();return}
+ if(current.org!==deskOrg){deskOrg=current.org;deskMode='open';deskQuery='';deskLimit=5}
+ const list=accountOrders()
+ const ready=list.filter(d=>orderState(d)[0]==='ready'),unpaid=list.filter(d=>orderState(d)[0]==='unpaid')
+ box.innerHTML='<div class=deskHero><div><div class=deskBrand>'+esc(current.firm)+' / SALG</div><h1>Ordrekontor</h1><div class=deskActions><button id=newOrder><svg aria-hidden="true"    class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Ny ordre</button><button id=readLead><svg aria-hidden="true"    class="lucide lucide-file-up"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />   <path d="M14 2v5a1 1 0 0 0 1 1h5" />   <path d="M12 12v6" />   <path d="m15 15-3-3-3 3" /> </svg> Les forespørsel</button></div></div>'+
+   '<svg aria-hidden="true" viewBox="0 0 600 190" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg"> <defs>  <linearGradient id="ridgeBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#60c3ba"/><stop offset="1" stop-color="#225964"/></linearGradient>  <linearGradient id="bladeGold" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#ffe197"/><stop offset="1" stop-color="#f4a72c"/></linearGradient>  <pattern id="chainLink" width="8" height="10" patternUnits="userSpaceOnUse"><path stroke="#345565" stroke-width="3" d="M3 0v10"/></pattern> </defs> <circle cx="403" cy="114" r="95" fill="#86eee4" opacity=".13"/> <path d="M0 171 124 98 157 125 214 76 250 96 383 20 511 110 600 55V190H0Z" fill="url(#ridgeBlue)" opacity=".5"/> <path d="m281 78 102-58 77 54-49-23 4 13-43-24-39 32 7-16z" fill="#cff5eb" opacity=".48"/> <path d="M0 178 109 136 162 148 222 115 341 178 482 95 523 117 600 76V190H0Z" fill="#154556"/> <path d="m0 188 155-17 120-12 188 7 137-19v43H0Z" fill="#082838"/> <g transform="translate(6,2)" stroke="#0a2736" stroke-linejoin="round">  <rect x="207" y="141" width="161" height="30" rx="15" stroke-width="3" fill="url(#chainLink)"/>  <rect x="212" y="145" width="150" height="21" rx="10" stroke-width="2" fill="#274555"/>  <g fill="#173241" stroke="#6e8790" stroke-width="1.5"><circle cx="225" cy="155" r="7"/><circle cx="248" cy="155" r="7"/><circle cx="272" cy="155" r="7"/><circle cx="296" cy="155" r="7"/><circle cx="320" cy="155" r="7"/><circle cx="346" cy="155" r="7"/></g>  <rect x="228" y="128" width="107" height="15" rx="6" fill="#071e2f"/>  <g fill="url(#bladeGold)" stroke-width="2">  <path d="M299 120 361 45 469 25l2 9-97 26-47 67Z"/>  <path d="m459 29 9-13 39 106-10 5-38-85Z"/>  <rect x="186" y="95" width="164" height="40" rx="8"/>  <path d="m265 122 4-58h42l19 42v17Z"/>  </g>  <path d="M274 70h31l16 32h-48Z" fill="#264858" stroke-width="3"/>  <path d="m276 73 19 1 10 24h-9Z" fill="#548996" stroke="none"/>  <path d="M304 71v31M271 108h8m-79-5h41m-41 6h41m-41 6h41" stroke-width="3"/>  <path d="M189 128H344" stroke-width="7"/>  <path d="m334 109 57-52m-15-17 83-19m19 18 26 73" stroke-width="4" fill="none"/>  <path d="m340 103 27-25m25-42 28-7m68 28 16 48" stroke="#b9ceca" stroke-width="3"/>  <path d="m501 117 13 12-1 23q-1 11-18 12l-42-6 14-4 16-19Z" stroke-width="3" fill="#385968"/>  <path d="m460 157 49 5m-23-25 13-14 11 11" stroke="#769399" stroke-width="2" fill="none"/>  <g fill="#ffcf70" stroke-width="3"><circle cx="464" cy="31" r="4"/><circle cx="366" cy="52" r="4"/><circle cx="503" cy="124" r="4"/></g> </g></svg> '+'</div>'+
+   '<div class=deskStats><button data-view=open>Åpne oppdrag<b>'+list.filter(d=>orderState(d)[0]!=='closed').length+'</b></button>'+
+   '<button data-view=ready>Til fakturering <small>ekskl. MVA</small><b>'+kroner(ready.reduce((t,d)=>t+netOrder(d),0))+'</b></button>'+
+   '<button data-view=unpaid>Utestående <small>inkl. MVA</small><b>'+kroner(unpaid.reduce((t,d)=>t+(orderSale(d)?.gross||0),0))+'</b></button></div>'+
+   '<div class=deskTools><select aria-label="Vis ordre" id=orderFilter><option value=open>Åpne oppdrag</option><option value=ready>Til fakturering</option><option value=draft>Fakturagrunnlag</option><option value=unpaid>Utestående</option><option value=closed>Avsluttet</option><option value=all>Alle ordre</option></select><input aria-label="Søk i ordre" type=search id=orderFind placeholder="Søk i ordre"></div>'+
+   '<div id=orderList></div><div class=deskFoot><button id=deskEntry><svg aria-hidden="true"    class="lucide lucide-receipt-text"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M13 16H8" />   <path d="M14 8H8" />   <path d="M16 12H8" />   <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /> </svg> Registrer kjøp</button><button id=deskCalendar><svg aria-hidden="true"    class="lucide lucide-calendar-days"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M8 2v3" />   <path d="M16 2v3" />   <rect x="3" y="3" width="18" height="18" rx="2" />   <path d="M3 9h18" />   <path d="M8 13h.01" />   <path d="M12 13h.01" />   <path d="M16 13h.01" />   <path d="M8 17h.01" />   <path d="M12 17h.01" />   <path d="M16 17h.01" /> </svg> Se frister</button></div>'
+ $('newOrder').onclick=()=>orderForm()
+ $('readLead').onclick=readLead
+ $('deskEntry').onclick=()=>{swap(false);jumpToEntry()}
+ $('deskCalendar').onclick=()=>$('deadlines').scrollIntoView({block:'start'})
+ $('orderFilter').value=deskMode
+ $('orderFind').value=deskQuery
+ $('orderFilter').onchange=e=>{deskMode=e.target.value;deskLimit=5;orderList()}
+ $('orderFind').oninput=e=>{deskQuery=e.target.value;deskLimit=5;orderList()}
+ for(const button of box.querySelectorAll('[data-view]'))button.onclick=()=>{
+   $('orderFind').value=deskQuery='';$('orderFilter').value=button.dataset.view;$('orderFilter').onchange({target:$('orderFilter')})
+ }
+ orderList()
+}
+function orderList(){
+ const list=accountOrders().map(d=>[d,...orderState(d)]).filter(([d,state])=>
+   (deskMode==='all'||(deskMode==='open'?state!=='closed':state===deskMode))&&
+   [d.ref,d.product,d.serial,d.client,d.partner,d.invoice,orderKinds[d.kind]].join(' ').toLowerCase().includes(deskQuery.trim().toLowerCase()))
+ list.sort((a,b)=>(a[3]||'9999').localeCompare(b[3]||'9999')||b[0].changed.localeCompare(a[0].changed))
+ const target=$('orderList')
+ target.replaceChildren()
+ if(!list.length)target.innerHTML='<p>'+(!accountOrders().length?'Opprett en ordre eller les en forespørsel fra PROSALE. Ordren blir liggende her til du lager fakturagrunnlaget.':'Ingen ordre passer til utvalget.')+'</p>'
+ for(const [d,state,label,date,color] of list.slice(0,deskLimit)){
+   const b=document.createElement('button'),late=state!=='closed'&&date&&date<osloDate()
+   const detail=date?((state==='closed'?'Betalt ':state==='unpaid'?'Forfall ':d.follow?'Følg opp ':'Levering ')+dayLabel(date,{day:'numeric',month:'short'})):''
+   b.className='orderRow'
+   b.innerHTML='<span class=orderIcon>'+orderIcons[d.kind]+'</span><span class=orderTitle><b>'+esc(d.product)+'</b><small>'+esc(d.ref+' · '+d.client)+'</small></span>'+
+    '<span class=orderStage><span class="orderChip '+(late?'late':color)+'">'+label+'</span>'+(detail?'<small>'+detail+'</small>':'')+'</span>'+
+    '<span class=orderValue><b>'+(netOrder(d)?kroner(netOrder(d)):'Pris mangler')+'</b><small>'+(d.model!=='direct'?'Provisjon':'Salg')+' ekskl. MVA</small></span><svg aria-hidden="true"    class="lucide lucide-chevron-right"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="m9 18 6-6-6-6" /> </svg> '
+   b.onclick=()=>orderDetails(d);target.append(b)
+ }
+ if(list.length>deskLimit){const more=document.createElement('button');more.textContent='Vis flere ('+(list.length-deskLimit)+')';more.onclick=()=>{deskLimit+=10;orderList()};target.append(more)}
+}
+function readLead(){
+ modal('Les forespørsel','<p>Velg et .txt-utkast fra PROSALE eller lim inn teksten. Bruk kun fiktive data. Kontroller innhold og kunde før lagring.</p><label>Tekstfil<input id=leadFile type=file accept=".txt,text/plain"></label><label>Navn, e-post, tema og melding på hver sin linje<textarea id=leadText rows=7 maxlength=2500></textarea></label><p id=leadError role=alert></p><button class=primary id=toOrder>Se ordreutkast</button>')
+ const input=$('leadText'),msg=$('leadError')
+ $('leadFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  input.value='';msg.textContent=''
+  if(file.size>10000)return msg.textContent='Filen er for stor. Velg et utkast fra kontaktskjemaet.'
+  try{input.value=await file.text()}catch{msg.textContent='Kunne ikke lese filen.'}
+ }
+ $('toOrder').onclick=()=>{
+   const [name,email,topic,...lines]=input.value.trim().split(/\r?\n/).map(s=>s.trim())
+   const body=lines.join('\n').trim()
+   if(!name||name.length>90||!/^\S+@\S+\.\S+$/.test(email)||email.length>180||!topic||topic.length>100||!body||body.length>2000)
+    return msg.textContent='Sjekk at navn, e-post, tema og melding er med.'
+   const kind=[[/brukt/i,'used'],[/ny maskin/i,'new'],[/redskap/i,'tools'],[/arctic parts|dekk|maskindeler/i,'parts'],[/utleie/i,'rent'],[/nettsid/i,'web'],[/vask/i,'care'],[/rådgivning|konsulent/i,'consult'],[/finansiering/i,'finance']].find(([r])=>r.test(topic))?.[1]||'other'
+   orderForm(null,{kind,client:name,product:lines[0].slice(0,150)||topic,memo:[email,topic,body].join('\n').slice(0,2300)})
+ }
+}
+function orderOptions(options){return Object.entries(options).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}
+function orderForm(original,lead={}){
+ const d=original||{ref:nextOrderRef(),status:'lead',kind:'new',model:'direct',qty:1,...lead}
+ const org=current.org
+ modal(original?'Rediger ordre':'Ny ordre',
+ '<form id=dealForm autocomplete=off><div class=pair><label>Ordrenummer<input name=ref required maxlength=32 pattern="[A-Za-z0-9][A-Za-z0-9._\\/\\-]{0,31}"></label><label>Status<select name=status>'+orderOptions(orderStates)+'</select></label></div>'+
+ '<label>Kunde / oppdragsgiver<input name=client maxlength=120 required placeholder="Firmanavn"></label>'+
+ '<label>Leveranse<select name=kind>'+orderOptions(orderKinds)+'</select></label>'+
+ '<label>Produkt eller tjeneste<input name=product maxlength=150 required placeholder="F.eks. beltegraver 14 tonn"></label>'+
+ '<label id=serialField>Serienummer / utstyrs-ID<input name=serial maxlength=80></label>'+
+ '<label>Hva fakturerer vi?<select name=model><option value=direct>Eget salg · hele beløpet</option><option value=percent>Formidling · provisjon i prosent</option><option value=fixed>Formidling · fast honorar</option></select></label>'+
+ '<label id=partnerField>Partner som betaler provisjon<input name=partner maxlength=120 list=dealPartners><datalist id=dealPartners><option>Workinn Rental</option><option>Arctic Parts AS</option><option>NOR Solution</option></datalist></label>'+
+ '<div class=pair><label><span id=qtyLabel>Antall</span><input name=qty type=number min=1 max=99999 step=1 required></label><label>Enhetspris ekskl. MVA<input name=unit inputmode=decimal placeholder="Ikke avtalt"></label></div>'+
+ '<div class=pair><label id=freightField>Frakt til kunden (kr)<input name=freight inputmode=decimal placeholder="0"></label>'+
+ '<label id=feeField><span id=feeLabel></span><input name=fee inputmode=decimal></label>'+
+ '<label>Egne direkte kostnader (kr)<input name=cost inputmode=decimal placeholder="Anslag"></label></div>'+
+ '<div id=dealTotal aria-live=polite></div><small>Alle priser i NOK ekskl. MVA. Kostnadsanslaget brukes bare i kalkylen.</small>'+
+ '<div class=pair><label><span id=deliveryText>Leveringsdato</span><input name=day type=date></label><label>Sted<input name=site maxlength=100></label></div>'+
+ '<label>Fakturamottakers org.nr. eller adresse<input name=address maxlength=160></label>'+
+ '<label>Neste oppfølging<input name=follow type=date></label><label>Internt notat<textarea name=memo rows=3 maxlength=2300 placeholder="Avtale, leieperiode, kontaktperson eller transport"></textarea></label>'+
+ '<p id=dealAdvice class=dealAdvice></p><p id=orderError role=alert></p><button class=primary type=submit>Lagre ordre</button></form>')
+ const form=$('dealForm'),e=form.elements
+ orderDirty=!!lead.product
+ for(const k of Object.keys(d))if(e.namedItem(k))e.namedItem(k).value=['unit','fee','cost','freight'].includes(k)?orderDecimal(d[k]):d[k]
+ function read(){
+   const x=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
+   x.org=org;x.ref=x.ref.toUpperCase();x.qty=Number(x.qty)
+   if(x.model==='direct'){x.fee='';x.partner=''}else x.freight=''
+   for(const key of ['unit','cost','freight','fee'])x[key]=cash(x[key]||'0')
+   return x
+ }
+ function calculate(){
+   const x=read(),direct=x.model==='direct',pct=x.model==='percent',delivered=x.status==='delivered'
+   $('feeField').hidden=$('partnerField').hidden=direct
+   $('freightField').hidden=!direct
+   e.partner.required=!direct;e.site.required=e.day.required=delivered
+   e.day.max=delivered?osloDate():'9999-12-31'
+   $('deliveryText').textContent=delivered?'Faktisk levering':'Planlagt levering'
+   $('feeLabel').textContent=pct?'Avtalt provisjon (%)':'Fast honorar (kr)'
+   $('qtyLabel').textContent=x.kind==='rent'?'Antall leiedøgn':'Antall'
+   $('dealAdvice').textContent=orderAdvice[x.kind]+(direct?'':' Kontroller hvem som er avtalepart. Bare provisjonen går til fakturagrunnlaget.')
+   const valid=Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99999&&['unit','cost','freight','fee'].every(k=>x[k]!==null&&x[k]>=0)&&x.qty*x.unit<1e12&&(!pct||x.fee<=10000)&&netOrder(x)<1e12
+   const net=valid?netOrder(x):0
+   $('dealTotal').innerHTML=valid?
+     (direct?'':'Ordreverdi hos partner · '+kroner(x.qty*x.unit)+'<br>')+
+     '<b>'+(direct?'Eget salg':'Vår provisjon')+' · '+kroner(net)+'</b>'+
+     (e.cost.value.trim()?'Anslått dekningsbidrag · '+kroner(net-x.cost):''):'Kontroller priser, antall og eventuell prosentsats.'
+   const recipient=x.address.replace(/\s/g,'')
+   const problem=recipient&&(/^\d+$/.test(recipient)?!orgValid(recipient):x.address.length<6)?'Kontroller organisasjonsnummer eller adresse.':!valid?'Kontroller beløp og antall.':!x.product||!x.client||!direct&&!x.partner?'Fyll ut navn på kunde, leveranse og eventuell partner.':
+    delivered&&(!net||!x.site||!x.day||x.day>osloDate())?'Bekreft gjennomført levering med sted, dato og avtalt beløp.':''
+   if(/^\d+$/.test(recipient))x.address=recipient
+   return {x,problem}
+ }
+ form.oninput=ev=>{
+   orderDirty=true
+   if(ev.target===e.model){e.fee.value='';e.address.value=''}
+   if(ev.target===e.partner||ev.target===e.client&&e.model.value==='direct')e.address.value=''
+   calculate()
+ }
+ calculate()
+ form.onsubmit=async ev=>{
+   ev.preventDefault()
+   const {x,problem}=calculate()
+   if(problem)return $('orderError').textContent=problem
+   if(accountOrders(org).some(a=>a.id!==original?.id&&a.ref===x.ref))return $('orderError').textContent='Ordrenummeret er i bruk.'
+   x.id=original?.id||crypto.randomUUID()
+   await commitOrder(x,{op:'order',item:x},form.querySelector('button[type=submit]'))
+ }
+}
+function discardOrder(){
+ return !orderDirty||confirm('Forkaste endringene i ordren?')
+}
+panel.addEventListener('cancel',ev=>{if(!discardOrder())ev.preventDefault()})
+$('closePanel').onclick=()=>{if(discardOrder())panel.close()}
+panel.addEventListener('close',()=>{orderDirty=false})
+async function commitOrder(d,action,button){
+ if(button.disabled||current.org!==d.org)return
+ button.disabled=true
+ try{
+   let saved
+   if(protectedMode)saved=(await change(d.org,{...action,id:d.id})).order
+   else{
+     saved={...d,changed:new Date().toISOString()}
+     await dbop('orders',s=>s.put(saved))
+   }
+   deals=[saved,...deals.filter(a=>a.org!==d.org||a.id!==d.id)]
+   orderDirty=false
+   if(current.org!==d.org)return
+   deskMode=saved.paid||saved.status==='lost'?'closed':'open'
+   deskQuery='';deskLimit=5
+   const i=nav.findIndex(b=>b.classList.contains('active'))
+   renderOrders(i)
+   if(i===1)archive()
+   if(i===2)salesAdvice()
+   if(button.isConnected&&panel.open)orderDetails(saved)
+ }catch{if(!protectedMode)alert('Ordren ble ikke lagret. Sjekk lokal lagring.')}
+ finally{button.disabled=false}
+}
+function orderDetails(d){
+ const linked=orderSale(d),net=netOrder(d),direct=d.model==='direct',state=orderState(d)
+ const label=(key,val)=>val?'<div class=orderFact><span>'+key+'</span><b>'+esc(val)+'</b></div>':''
+ const costs=mine().filter(a=>a.orderId===d.id&&!a.sales)
+ const canBill=!linked&&d.status==='delivered'
+ const canIssue=linked&&!d.invoice&&(!protectedMode||approved(linked))&&!entryBlock(linked,current,false)
+ modal('Ordre '+esc(d.ref),'<div class=orderInfo><b>'+esc(d.product)+'</b><p>'+esc(d.client)+' · '+state[1]+'</p></div>'+
+   label('Type',orderKinds[d.kind])+label('Utstyrs-ID',d.serial)+label('Levering',[d.day,d.site].filter(Boolean).join(' · '))+
+   label('Følges opp',!linked&&d.follow)+label('Partner',d.partner)+label('Ordreverdi',!direct&&kroner(d.unit*d.qty))+
+   label(direct?'Salg ekskl. MVA':'Vår provisjon ekskl. MVA',kroner(net))+label('Anslått dekningsbidrag',d.cost?kroner(net-d.cost):'')+
+   label('Kjøp inkl. MVA',costs.length?costs.length+' bilag · '+kroner(costs.reduce((n,a)=>n+a.cents,0)):'')+
+   label('Faktura',d.invoice&&d.invoice+' · '+d.issued)+label('Forfall',linked&&!d.paid&&linked.due)+label('Betalt',d.paid)+
+   '<div class=row>'+
+   (canBill?'<button class=primary id=draftSale>Lag fakturagrunnlag</button>':'')+
+   (!linked?'<button class=mint id=editOrder>Rediger ordre</button>':'')+
+   (canIssue?'<button id=issueOrder>Registrer fakturanummer</button>':'')+
+   (d.invoice&&!d.paid?'<button id=payOrder>Registrer innbetaling</button>':'')+
+   (linked||costs.length?'<button id=seeEntries>Vis i arkivet</button>':'')+
+   (d.status!=='lost'?'<button id=buyOrder>Legg til bilag</button>':'')+'</div>'+
+   (linked?'<p>Grunnlaget låser ordren. '+(d.invoice?'Kontroller mot fakturasystemet.':'Faktura utstedes separat i fakturasystemet.')+'</p>':'')+
+   '<p class=dealAdvice>'+esc(orderAdvice[d.kind])+'</p>'+
+   (d.memo?'<details><summary>Internt notat</summary><p class=orderMemo>'+esc(d.memo)+'</p></details>':''))
+ if($('editOrder'))$('editOrder').onclick=()=>orderForm(d)
+ if($('draftSale'))$('draftSale').onclick=()=>fillOrder(d,true)
+ if($('buyOrder'))$('buyOrder').onclick=()=>fillOrder(d,false)
+ if($('seeEntries'))$('seeEntries').onclick=()=>{panel.close();clearSearch();$('findEntry').value=d.ref;page(1)}
+ if($('issueOrder'))$('issueOrder').onclick=()=>paymentDialog(d,linked,false)
+ if($('payOrder'))$('payOrder').onclick=()=>paymentDialog(d,linked,true)
+}
+function paymentDialog(d,a,paid){
+ const title=paid?'Registrer innbetaling':'Ekstern faktura'
+ modal(title,'<form id=externalBill><p>'+esc(d.ref)+' · '+esc(a.party)+' · '+money(a.gross)+' inkl. MVA</p>'+
+  (paid?'<b>Faktura '+esc(d.invoice)+'</b>':'<label>Fakturanummer i regnskapssystemet<input name=number maxlength=40 required></label>')+
+  '<label>'+(paid?'Betalingsdato':'Fakturadato')+'<input name=day type=date min="'+esc(d.issued||a.date)+'" max="'+osloDate()+'" required></label>'+
+  '<label class=row><input type=checkbox required>Jeg har kontrollert at '+(paid?'hele fakturabeløpet er mottatt.':'fakturaen er sendt med riktig beløp og forfall.')+'</label>'+
+  '<p>Kun manuell status. Ingen utsending eller bokføring. Statusen låses ved bekreftelse.</p><button class=primary>Bekreft</button></form>')
+ const form=$('externalBill')
+ form.onsubmit=async ev=>{
+  ev.preventDefault()
+  const day=form.elements.day.value,number=form.elements.number?.value.trim().toUpperCase()
+  if(!paid&&(!/^[A-Z0-9][A-Z0-9./_-]{0,39}$/.test(number)||accountOrders().some(x=>x.invoice===number)))return alert('Sjekk fakturanummeret. Det må være unikt.')
+  await commitOrder(paid?{...d,paid:day}:{...d,issued:day,invoice:number},
+    {op:paid?'paid':'issued',number,day,confirm:true},form.querySelector('button'))
+ }
+}
+function jumpToEntry(){
+ $('heading').scrollIntoView({block:'start'})
+}
+function fillOrder(d,isSale){
+ if(!mayReplace(isSale))return
+ panel.close();swap(isSale);reset(isSale)
+ v.orderId.value=d.id
+ if(isSale){
+   v.party.value=d.partner||d.client;v.customer.value=d.address;v.reference.value=d.ref
+   v.delivery.value=d.day;v.place.value=d.site;v.amount.value=orderDecimal(netOrder(d))
+   v.note.value=orderDescription(d);v.date.value=osloDate()
+ }
+ page(0);jumpToEntry()
+}
+function orderContext(a){
+ const d=linkedOrder(a),locked=!!d&&sales
+ for(const k of ['party','delivery','place','amount','reference'])v[k].readOnly=locked
+ v.customer.readOnly=locked&&!!d.address
+ if(locked)$('useBrName').hidden=true
+ const el=$('orderContext')
+ el.hidden=!d
+ if(!d){el.textContent='';return}
+ el.innerHTML='<b>'+esc(d.ref+' · '+d.product)+'</b><p>'+esc(sales?
+  (d.model==='direct'?'Eget salg':'Kun provisjon til '+d.partner)+'. Sjekk mottaker, forfall og MVA.':
+  'Bilaget knyttes til ordren. Kontroller om kostnaden gjelder varelager, utstyr eller løpende drift.')+'</p>'
+ if(sales)el.innerHTML+='<details><summary>Ordretips</summary>'+esc(orderAdvice[d.kind])+'</details>'
+}
+function validOrderEntry(a){
+ const d=linkedOrder(a)
+ if(!d||a.sales&&d.status==='lost'){alert('Oppdraget er ikke aktivt.');return false}
+ if(!a.sales)return true
+ if((/^\d+$/.test(a.customer.trim())?!orgValid(a.customer.trim()):a.customer.trim().length<6)||
+    d.address&&a.customer.trim()!==d.address){
+   alert('Kontroller fakturamottakerens organisasjonsnummer eller fulle adresse mot ordren.');return false
+ }
+ const existing=orderSale(d)
+ if(d.status!=='delivered'||d.invoice||existing&&existing.id!==editing||a.party!==(d.partner||d.client)||
+    a.reference!==d.ref||a.cents!==netOrder(d)||a.delivery!==d.day||a.place!==d.site||a.date<d.day){
+   alert('Kontroller ordren og datoen. Det kan bare være ett fakturagrunnlag per levert ordre.')
+   return false
+ }
+ return true
+}
+function orderArchive(item,a,edit,del){
+ const d=linkedOrder(a)
+ if(!d)return
+ const button=document.createElement('button')
+ button.className='mint'
+ button.textContent=d.ref+' · '+(d.paid?'Betalt':d.invoice?'Faktura '+d.invoice:d.product)
+ button.onclick=()=>orderDetails(d)
+ item.append(button)
+ if(a.sales&&d.invoice)edit.hidden=del.hidden=true
+}
+function orderExport(files,c,all){
+ const data=all.filter(a=>a.org===c.org&&linkedOrder(a))
+ if(!data.length)return
+ const table=[['Ordre','Post-ID','Type','Kunde','Leveranse','Beskrivelse','Utstyrs-ID','Fakturamottaker','Avtale','Beløp i NOK','Faktura','Fakturert','Betalt','Kontroll']]
+ for(const a of data){
+  const d=linkedOrder(a)
+  table.push([d.ref,a.id,a.sales?'Salg ekskl. MVA':'Kjøp inkl. MVA',d.client,orderKinds[d.kind],d.product,d.serial,
+    a.sales?a.party:'',a.sales?orderDescription(d):'',orderDecimal(a.cents),a.sales?d.invoice||'':'',
+    a.sales?d.issued||'':'',a.sales?d.paid||'':'',reviewLabel(a)])
+ }
+ const cell=value=>'"'+(/^\s*[=+@-]/.test(value)?"'":'')+String(value).replaceAll('"','""')+'"'
+ files['Ordre.csv']=fflate.strToU8('\uFEFF'+table.map(r=>r.map(cell).join(';')).join('\r\n'))
+}
+
+// Show concrete sales checks alongside, but separately from, the tax library.
+const salesGuides=[
+ [/provisjon|formidl|honorar|partner/i,'Hvem utsteder fakturaen?',
+ 'Les avtalen før du velger eget salg eller formidling. Når partneren selger til sluttkunden og bare skylder dere et honorar, bruk partneren som mottaker. Avstem prosentsats, beregningsgrunnlag og eventuell selvfakturering.'],
+ [/innbytte|brukt|gravemaskin|hjullaster|beltegraver/i,'Innbytte og brukt utstyr',orderAdvice.used],
+ [/workinn|leie|utleie|leiedøgn/i,'Utleie og retur',orderAdvice.rent],
+ [/kjøp av maskin|varelager|avskriv|videresalg|driftsmiddel/i,'Varelager eller eget utstyr?',
+ 'Registrer hva maskinen skal brukes til. Hold maskiner kjøpt for videresalg adskilt fra eget utstyr. Be regnskapsfører vurdere lagerverdi, levetid og eventuell avskrivning.'],
+ [/arctic|deler|dekk|svinggir/i,'Deler og frakt',orderAdvice.parts],
+ [/finans|forsikring|leasing/i,'Finansiering og forsikring',orderAdvice.finance],
+ [/timeliste|nettside|konsulent/i,'Tjenester og avtalt leveranse',orderAdvice.consult]
+]
+function salesAnswer(query){
+ if(!hasDesk())return ''
+ return salesGuides.filter(([pattern])=>pattern.test(query)).slice(0,2).map(([,title,detail])=>
+   '<div class="tip deskAdvice"><small>Sjekkliste for salg</small><h3><svg aria-hidden="true"    class="lucide lucide-lightbulb"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />   <path d="M9 18h6" />   <path d="M10 22h4" /> </svg> '+esc(title)+'</h3>'+esc(detail)+'</div>').join('')
+}
+function salesAdvice(){
+ $('salesPrompts').hidden=!hasDesk()
+ const box=$('saleChecks')
+ box.replaceChildren()
+ if(!hasDesk())return
+ const actions=[]
+ for(const d of accountOrders()){
+   const [state,label,day]=orderState(d)
+   let message=''
+   if(state==='unpaid'&&day<osloDate())message='Forfalt '+day+' · Sjekk om betalingen har kommet inn.'
+   if(state==='active'&&day&&day<=osloDate())message=d.follow?'Følg opp avtalen med kunden.':'Kontroller om leveransen er gjennomført.'
+   if(state==='ready')message='Levert · '+kroner(netOrder(d))+' ekskl. MVA. '+(d.model==='direct'?'Sjekk levering og faktureringsfrist.':'Avstem provisjonen med '+d.partner+'.')
+   if(state==='draft'&&label===stages.done)message='Godkjent · Avstem mot fakturasystemet før du fakturerer.'
+   if(message)actions.push([d,message])
+ }
+ if(actions.length){
+   const head=document.createElement('h3')
+   head.textContent='Fra ordrekontoret ('+actions.length+')'
+   box.append(head)
+   for(const [d,message] of actions){
+     const button=document.createElement('button')
+     button.textContent=d.ref+' · '+d.product+' — '+message
+     button.onclick=()=>orderDetails(d)
+     box.append(button)
+   }
+ }
 }
 
 reset(false)

@@ -69,6 +69,119 @@ def entry_hold(item, firm):
     return item.get('rate') != '0'
 
 
+# Commercial orders stay separate from the accounting entries until delivery.
+def order_key(value):
+    require(isinstance(value, str) and re.fullmatch('[a-f0-9-]{36}', value))
+    return value
+
+
+def order_day(value):
+    from zoneinfo import ZoneInfo
+    require(re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value), 'Kontroller datoen.')
+    return datetime.fromisoformat(value).date() <= datetime.now(ZoneInfo('Europe/Oslo')).date()
+
+
+def order_amount(item):
+    basis = item['unit'] * item['qty']
+    if item['model'] == 'direct':
+        return basis + item['freight']
+    if item['model'] == 'fixed':
+        return item['fee']
+    return (basis * item['fee'] + 5000) // 10000
+
+
+def save_order(book, d, user):
+    orders = book.setdefault('orders', {})
+    key = order_key(d['id'])
+    old = orders.get(key)
+    linked = next((a for a in book['entries'].values() if a.get('orderId')==key and a['sales']), None)
+    if d['op'] == 'order':
+        require(not linked and not (old or {}).get('invoice'), 'Ordren har allerede et fakturagrunnlag.')
+        src = d['item']
+        item = dict(id=key, org=book['firm']['org'])
+        require(src['org']==item['org'] and src['id']==key)
+        for name, limit in [('ref',32),('client',120),('kind',20),('product',150),('serial',80),
+                            ('partner',120),('model',10),('status',16),('site',100),('day',10),
+                            ('follow',10),('memo',2300),('address',160)]:
+            val = src.get(name,'')
+            require(isinstance(val,str) and len(val)<=limit, 'Kontroller ordrefeltene.')
+            item[name] = val.strip()
+        require(re.fullmatch('[A-Z0-9][A-Z0-9./_-]{0,31}',item['ref']) and item['product'] and item['client'],
+                'Fyll ut ordrenummer, kunde og beskrivelse.')
+        require(not any(a['id']!=key and a['ref']==item['ref'] for a in orders.values()), 'Ordrenummeret er i bruk.')
+        require(item['kind'] in ('new','used','tools','rent','parts','care','consult','web','finance','other'))
+        require(item['status'] in ('lead','quote','confirmed','preparing','transit','delivered','lost'))
+        require(item['model'] in ('direct','fixed','percent'))
+        for name in ['qty','unit','fee','freight','cost']:
+            val = src[name]
+            require(type(val) is int and 0<=val<10**12, 'Kontroller prisene.')
+            item[name] = val
+        require(1<=item['qty']<=99999 and item['unit']*item['qty']<10**12
+                and order_amount(item)<10**12,'Kontroller antall og beløp.')
+        if item['model']=='direct':
+            require(not item['fee'] and not item['partner'])
+        else:
+            require(not item['freight'] and item['partner'] and
+                    (item['model']!='percent' or item['fee']<=10000),'Kontroller partner og provisjon.')
+        if item['follow']:
+            order_day(item['follow'])
+        delivered = item['day'] and order_day(item['day'])
+        if item['status']=='delivered':
+            require(delivered and item['site'] and order_amount(item)>0,
+                    'Bekreft leveringsdato, sted og avtalt beløp før fakturering.')
+    else:
+        require(old and linked and d.get('confirm') is True)
+        item = dict(old)
+        day = d['day']
+        require(order_day(day), 'Datoen kan ikke være i fremtiden.')
+        if d['op']=='issued':
+            require(not old.get('invoice') and linked.get('review',{}).get('approved') and
+                    not entry_hold(linked,book['firm']), 'Godkjent grunnlag kreves først.')
+            number = d['number'].strip().upper()
+            require(re.fullmatch('[A-Z0-9][A-Z0-9./_-]{0,39}',number) and day>=linked['date'] and
+                    not any(a.get('invoice')==number for a in orders.values()),'Sjekk fakturanummer og dato.')
+            item.update(invoice=number,issued=day)
+        else:
+            require(old.get('invoice') and not old.get('paid') and day>=old['issued'], 'Sjekk faktura og betalingsdato.')
+            item['paid'] = day
+    item.update(changed=now(), by=user)
+    orders[key]=item
+    event(book,user,{'order':'Lagret ordre','issued':'Fakturert eksternt','paid':'Betaling bekreftet'}[d['op']],
+          id=key, ref=item['ref'], status=item['status'])
+    return item
+
+
+def check_order_entry(book, entry, role, prior=None):
+    key = entry.get('orderId')
+    if not key and not (prior or {}).get('orderId'):
+        return
+    require(role in ('eier','regnskap'))
+    require(not prior or prior.get('orderId')==key and prior['sales']==entry['sales'])
+    order = book.get('orders',{}).get(order_key(key))
+    require(order, 'Velg en ordre i dette selskapet.')
+    if not entry['sales']:
+        return
+    require(order['status']=='delivered' and not order.get('invoice') and
+            not any(a.get('orderId')==key and a['sales'] and a['id']!=entry['id'] for a in book['entries'].values()),
+            'Levering må bekreftes. Ordren kan bare ha ett fakturagrunnlag.')
+    require(entry['reference']==order['ref'] and entry['party']==(order['partner'] or order['client']) and
+            entry['cents']==order_amount(order) and entry['delivery']==order['day'] and entry['place']==order['site']
+            and entry['due']>=entry['date']>=order['day'], 'Fakturagrunnlaget må samsvare med ordren.')
+    for date in (entry['due'],entry['date']):
+        order_day(date)
+    recipient=entry.get('customer','').strip()
+    require((org_valid(recipient) if recipient.isdigit() else len(recipient)>=6) and
+            (not order['address'] or order['address']==recipient) and entry.get('note','').strip(),
+            'Kontroller navn, adresse eller organisasjonsnummer mot ordren.')
+    if entry['rate']=='0':
+        require(entry['gross']==entry['cents'] and not entry['tax'] and not entry.get('confirmed'))
+    if entry.get('confirmed'):
+        require(not entry_hold(entry,book['firm']),'Kontroller MVA mot ordren.')
+    if entry.get('lines'):
+        require(sum(n for side,account,n in entry['lines'] if side=='Debet')==entry['gross'],
+                'Kontroller fakturabeløpet mot konteringsforslaget.')
+
+
 def payroll_hold(item, firm):
     a = item['a']
     if any(not firm.get(k) for k in ('unit','zone','aga','holiday')):
@@ -195,7 +308,7 @@ def read_book(book, role):
     for store in STORES:
         data[store] = [a for a in book[store].values() if allowed(role,store,a)]
     if role in ('eier','regnskap'):
-        data.update(go={k:go_receipt(v) for k,v in book.get('go',{}).items()},
+        data.update(orders=list(book.get('orders',{}).values()),go={k:go_receipt(v) for k,v in book.get('go',{}).items()},
                     goReady=go.configured(firm['org']))
     if role == 'eier':
         data.update(members=book['members'], log=book['log'][-100:], backup=book.get('backup'))
@@ -423,6 +536,9 @@ class Vault:
             if grant=='fjern' and 'invite' in users[name] and all(name not in b['members'] for b in books.values()):
                 del users[name]
             event(book,user,'Tilgang · '+name+' · '+grant)
+        elif op in ('order','issued','paid'):
+            require(role in ('eier','regnskap'))
+            result['order'] = save_order(book,d,user)
         elif op=='deadline':
             kind=d['kind']
             require(kind in FORM_IDS and allowed(role,'forms',dict(kind=kind)))
@@ -455,6 +571,10 @@ class Vault:
             records=book[store]
             old=records.get(id_)
             require(not old or allowed(role,store,old))
+            if store=='entries' and old and old.get('orderId') and old['sales']:
+                linked=book['orders'][old['orderId']]
+                require(not linked.get('invoice') or op=='review' and not old.get('review'),
+                        'Grunnlaget er låst etter ekstern fakturering.')
             if op=='save':
                 item=d['item']
                 require(item['id']==id_ and item['org']==org and allowed(role,store,item))
@@ -464,6 +584,7 @@ class Vault:
                 if store=='forms':
                     require(item['kind'] in FORM_IDS and (not old or old['kind']==item['kind']))
                 if store=='entries':
+                    check_order_entry(book,item,role,old)
                     item['history']=result['history']=past_reviews(old or {})
                     for field,limit in [('payer',100),('question',350)]:
                         require(isinstance(item.get(field,''),str) and len(item.get(field,''))<=limit)
@@ -545,6 +666,12 @@ class Vault:
             if book['revision']:
                 atomic(self.path.with_name('for-gjenoppretting.bin'),self.path.read_bytes())
             book['go']={**saved.get('go',{}),**book.get('go',{})}
+            restored=saved.get('orders',{})
+            require(all(a['org']==org and key==a['id'] for key,a in restored.items()))
+            require(all(k in restored and restored[k].get('invoice')==a['invoice'] and
+                        restored[k].get('paid')==a.get('paid') for k,a in book.get('orders',{}).items() if a.get('invoice')),
+                    'Kopien mangler registrert fakturering eller betaling. Avstem før gjenoppretting.')
+            book['orders']=restored
             book['deadlines']=saved.get('deadlines',{})
             for k in (*STORES,'firm','plan'):
                 book[k]=saved[k]
@@ -555,7 +682,7 @@ class Vault:
             self.sessions={k:v for k,v in self.sessions.items() if k==token}
         else:
             raise Refused('Ukjent handling.')
-        if op in ('save','plan','firm','restore','deadline'):
+        if op in ('save','plan','firm','restore','deadline','order','issued','paid'):
             require(len(encode(book))<100_000_000,
                     'Lokal kapasitetsgrense nådd. Last ned sikkerhetskopi før du fortsetter.')
         book['revision']+=1

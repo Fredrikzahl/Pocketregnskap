@@ -27,6 +27,69 @@ class CompanyAccess(unittest.TestCase):
         self.rev=r.get('revision',self.rev)
         return r
 
+    def test_order_to_paid_invoice(self):
+        code=self.op('access',user='kontroll',role='regnskap')['code']
+        reviewer=self.login('kontroll',code)['token']
+        key,entry=str(uuid4()),str(uuid4())
+        order=dict(id=key,org=self.org,ref='PS-1222',client='Kunde AS',product='Hjullaster',
+                   partner='Partner AS',model='percent',kind='rent',fee=750,unit=400000,qty=10,
+                   freight=0,cost=0,status='quote',site='Tromsø',day='2026-01-12')
+        self.op('order',id=key,item=order)
+        sale=dict(orderId=key,id=entry,org=self.org,sales=True,date='2026-01-13',due='2026-01-27',
+                  delivery=order['day'],place=order['site'],rate='25',gross=375000,tax=75000,
+                  party='Partner AS',customer='Gate 1',reference=order['ref'],cents=300000,
+                  confirmed=True,note='Provisjon',lines=[['Debet','1500 Kundefordringer',375000],
+                  ['Kredit','3000 Salgsinntekt',300000],['Kredit','2700 Utgående MVA',75000]])
+        def save(**updates):
+            a=dict(sale,**updates)
+            return self.op('save',id=a['id'],store='entries',item=a)
+        with self.assertRaises(Refused):
+            save()
+        order['status']='delivered'
+        self.op('order',id=key,item=order)
+        for bad in [dict(cents=4000000),dict(party='Kunde AS'),dict(orderId=str(uuid4())),dict(place='Bodø')]:
+            with self.assertRaises(Refused):
+                save(**bad)
+        save()
+        with self.assertRaises(Refused):
+            save(id=str(uuid4()))
+        with self.assertRaises(Refused):
+            self.op('order',id=key,item=dict(order,fee=1000))
+        bill=dict(day='2026-01-13',number='FAK-101',id=key,confirm=True)
+        with self.assertRaises(Refused):
+            self.op('issued',**bill)
+        self.op('review',reviewer,id=entry,store='entries',decision='approved',confirm=True)
+        issued=self.op('issued',**bill)['order']
+        self.assertEqual(issued['invoice'],'FAK-101')
+        with self.assertRaises(Refused):
+            self.op('delete',store='entries',id=entry)
+        with self.assertRaises(Refused):
+            save()
+        with self.assertRaises(Refused):
+            self.op('paid',id=key,day='2026-01-12',confirm=True)
+        self.op('paid',id=key,day='2026-01-14',confirm=True)
+        self.assertEqual(self.login('kontroll')['books'][0]['orders'][0]['paid'],'2026-01-14')
+
+    def test_order_privacy_and_controls(self):
+        key=str(uuid4())
+        order=dict(id=key,org=self.org,ref='PS-1010',client='Kunde AS',product='Gravemaskin',
+                   model='direct',kind='new',fee=0,unit=2500000,qty=1,freight=25000,cost=0,
+                   status='lead',memo='Internt')
+        self.op('order',id=key,item=order)
+        other=str(uuid4())
+        with self.assertRaises(Refused):
+            self.op('order',id=other,item=dict(order,id=other))
+        for changes in [dict(org='123456793'),dict(unit=-1),dict(model='percent',partner='Test',fee=10001),
+                        dict(qty=0),dict(status='delivered'),dict(status='paid')]:
+            with self.assertRaises(Refused):
+                self.op('order',id=key,item=dict(order,**changes))
+        for role in ('registrer','lonn'):
+            code=self.op('access',user=role,role=role)['code']
+            member=self.login(role,code)
+            self.assertNotIn('orders',member['books'][0])
+            with self.assertRaises(Refused):
+                self.op('order',member['token'],id=key,item=order)
+
     def test_advisor_access(self):
         for role in ['regnskap','lonn','registrer']:
             code=self.op('access',user=role,role=role)['code']

@@ -7,6 +7,9 @@ START PÅ MAC
 3. Velg Firma og opprett inntil fem selskaper. Bruk testdata. Fyll ut dato for MVA-registrering samt virksomhetsnummer, sone, avgiftssats og feriepengesats der det gjelder. Endring av firmakortet krever ny kontroll av utkastene.
 4. Når du er ferdig, lagre arbeid, logg ut og stopp serveren med Ctrl+C. Serveren er bundet til maskinen. Den kan ikke åpnes direkte fra en annen mobil eller PC. En direkte åpnet HTML-fil er en separat demo uten tilgangskontroll. Ingen gamle demodata flyttes automatisk.
 
+ORDREKONTOR
+Under Firma → Firmakort kan du velge «Ordrekontor · salg og formidling». PROSALE får denne visningen automatisk. Velg Registrer → Ny ordre eller Les forespørsel. Se Ordrekontor.md for provisjon, kostnader, oppfølging, bilag og ekstern fakturering. Bruk bare testdata.
+
 OPPFØLGING
 På mobil finner du Firma, Tips, Lønn og Maler under Mer når du har tilgang. Velg Oppfølging og filtrer på Til kontroll, Venter på svar, Faglig vurdering eller Godkjent. Åpne Vis debet og kredit for å kontrollere forslaget under registrering.
 

@@ -184,6 +184,7 @@ function loadSecure(){
  for(const b of identity.books){
    const c=b.firm
    books[c.org]=b
+   deals.push(...(b.orders||[]))
    companies.push(c)
    for(const a of b.entries){
      const f=a.attachment

@@ -32,7 +32,7 @@ def sensitive(request, book):
     op = request['op']
     if op == 'firm':
         return request['item'].get('bank','') != book.get('firm',{}).get('bank','')
-    return op in ('access','restore','backup','codes','goSend','goAttach') or (
+    return op in ('access','restore','backup','codes','goSend','goAttach','issued','paid') or (
         op == 'review' and request.get('decision') == 'approved')
 
 
